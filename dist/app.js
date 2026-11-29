@@ -206,4 +206,4 @@ renderTicket();
 if (!localStorage.getItem('red-en-regla-seen')) $('#introDialog').showModal();
 
 // Expose a reference solution only in development tools; the validator accepts any valid design.
-window.redEnRegla = { solveCurrent: () => solveTicket(tickets[state.current]) };
+window.subnettingMision24 = { solveCurrent: () => solveTicket(tickets[state.current]) };

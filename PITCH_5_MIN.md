@@ -1,4 +1,4 @@
-# Pitch de 5 minutos — Red en Regla
+# Pitch de 5 minutos — Subnetting: Misión /24
 
 ## 0:00–0:45 · El problema — Integrante 1
 
@@ -6,7 +6,7 @@
 
 ## 0:45–1:25 · La propuesta — Integrante 2
 
-“Red en Regla es una ventanilla de arquitectura IP. Llegan clientes con un bloque y necesidades reales. El estudiante debe construir una propuesta y sellarla como aprobada o rechazada. El motor no compara con una respuesta única: valida alineación, capacidad, límites, solapamientos y gateways.”
+“Subnetting: Misión /24 es una ventanilla de arquitectura IP. Llegan clientes con un bloque y necesidades reales. El estudiante debe construir una propuesta y sellarla como aprobada o rechazada. El motor no compara con una respuesta única: valida alineación, capacidad, límites, solapamientos y gateways.”
 
 ## 1:25–3:40 · Demostración — Todo el grupo
 

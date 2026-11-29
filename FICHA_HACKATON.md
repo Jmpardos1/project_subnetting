@@ -1,4 +1,4 @@
-# Red en Regla — ficha de la solución
+# Subnetting: Misión /24 — ficha de la solución
 
 ## Problema
 
@@ -6,7 +6,7 @@ Subnetting suele enseñarse como una lista de fórmulas. El estudiante puede mem
 
 ## Solución y resultado de aprendizaje
 
-**Red en Regla** convierte al estudiante en analista de una ventanilla de arquitectura IP. Cada cliente entrega un bloque y una necesidad real; el jugador distribuye subredes, configura gateways y decide si el expediente se aprueba o se rechaza. Una regla visual muestra cómo se ocupa el bloque y el motor acepta cualquier diseño válido, no una única respuesta memorizada. Las observaciones explican el error con los números del caso y enlazan al capítulo pertinente del manual.
+**Subnetting: Misión /24** convierte al estudiante en analista de una ventanilla de arquitectura IP. Cada cliente entrega un bloque y una necesidad real; el jugador distribuye subredes, configura gateways y decide si el expediente se aprueba o se rechaza. Una regla visual muestra cómo se ocupa el bloque y el motor acepta cualquier diseño válido, no una única respuesta memorizada. Las observaciones explican el error con los números del caso y enlazan al capítulo pertinente del manual.
 
 Después de completar los cinco expedientes, el estudiante podrá dimensionar y alinear subredes FLSM/VLSM, evitar solapamientos, elegir gateways válidos, justificar cuándo una solicitud no cabe, reservar una red `/30` para un enlace entre routers y explicar por qué cada VLAN necesita su propia subred y capa 3 para comunicación inter-VLAN.
 

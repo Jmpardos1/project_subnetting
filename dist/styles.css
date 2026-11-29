@@ -168,7 +168,7 @@ dialog::backdrop { background: rgba(3,8,14,.82); backdrop-filter: blur(4px); }
 
 .intro-dialog, .success-dialog { width: min(560px, calc(100% - 30px)); }
 .intro-card, .success-card { padding: clamp(28px, 6vw, 52px); border: 2px solid #4f6c82; background: radial-gradient(circle at 50% 0, #1d3652, #0e1b2b 70%); box-shadow: 10px 10px 0 #03070d; text-align: center; }
-.intro-logo { margin: 20px auto; color: var(--cyan); font: 900 clamp(42px, 10vw, 68px)/.72 var(--pixel); letter-spacing: -.08em; text-shadow: 5px 5px #163e45; }
+.intro-logo { margin: 20px auto; color: var(--cyan); font: 900 clamp(28px, 8vw, 48px)/.82 var(--pixel); letter-spacing: -.08em; text-shadow: 5px 5px #163e45; }
 .intro-logo span { color: var(--yellow); font-size: .46em; letter-spacing: 0; }
 .intro-card > p:not(.eyebrow) { margin: 23px auto; max-width: 430px; color: #c8d4d4; line-height: 1.6; }
 .learning-contract { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 24px 0; color: var(--yellow); font: 10px var(--pixel); }

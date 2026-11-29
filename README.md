@@ -1,4 +1,4 @@
-# Red en Regla
+# Subnetting: Misión /24
 
 Juego web educativo para practicar subnetting, gateways, enlaces `/30` y la relación entre VLANs y subredes resolviendo expedientes de clientes.
 
