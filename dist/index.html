@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="Red en Regla: juego educativo para aprender subnetting tomando decisiones de diseño de red.">
+  <title>Red en Regla</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <button class="brand" id="homeButton" aria-label="Volver al inicio">
+      <span class="brand-mark">R/R</span>
+      <span><strong>RED EN REGLA</strong><small>Ventanilla de arquitectura IP</small></span>
+    </button>
+    <div class="status-strip" aria-label="Estado de la partida">
+      <span>DÍA <strong id="dayValue">1</strong></span>
+      <span>CASO <strong id="caseValue">1/5</strong></span>
+      <span>PUNTOS <strong id="scoreValue">1000</strong></span>
+    </div>
+    <button class="pixel-button secondary" id="manualButton">Manual [M]</button>
+  </header>
+
+  <main class="game-shell">
+    <section class="client-window panel" aria-labelledby="clientTitle">
+      <div class="panel-label">VENTANILLA 04</div>
+      <div class="client-portrait" id="clientPortrait" aria-hidden="true">
+        <div class="portrait-head"></div><div class="portrait-body"></div>
+      </div>
+      <p class="eyebrow" id="ticketCode">EXP. D1-01</p>
+      <h1 id="clientTitle">Cargando expediente…</h1>
+      <blockquote id="clientStory"></blockquote>
+      <div class="ticket-paper">
+        <span class="paper-pin" aria-hidden="true"></span>
+        <p class="ticket-heading">SOLICITUD DE SEGMENTACIÓN</p>
+        <div class="block-line"><span>Bloque asignado</span><strong id="parentBlock">—</strong></div>
+        <div id="requirementsList"></div>
+      </div>
+      <div class="hint-box" id="hintBox" hidden></div>
+      <button class="text-button" id="hintButton">Solicitar pista <span id="hintCount">0/3</span></button>
+    </section>
+
+    <section class="workspace panel" aria-labelledby="workspaceTitle">
+      <div class="panel-label">MESA DE DISEÑO</div>
+      <div class="workspace-header">
+        <div>
+          <p class="eyebrow">PROPUESTA DEL ANALISTA</p>
+          <h2 id="workspaceTitle">Distribuye el bloque</h2>
+        </div>
+        <div class="guided-badge" id="guidedBadge">CASO GUIADO</div>
+      </div>
+
+      <div class="ruler-card">
+        <div class="ruler-head">
+          <span>REGLA DE DIRECCIONES</span>
+          <span id="rulerRange">—</span>
+        </div>
+        <div class="address-ruler" id="addressRuler" aria-label="Mapa visual del bloque"></div>
+        <div class="ruler-legend"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      </div>
+
+      <form id="designForm" novalidate>
+        <div class="subnet-grid grid-head" id="gridHead">
+          <span>Área / red</span><span>Dirección de red</span><span>Prefijo</span><span>Gateway</span>
+        </div>
+        <div id="subnetRows"></div>
+        <div class="vlan-board" id="vlanBoard" hidden>
+          <div class="mini-topology" aria-hidden="true">
+            <div class="device router">R1</div><div class="cable trunk"></div><div class="device switch">SW1</div><div class="cable trunk"></div><div class="device switch">SW2</div>
+          </div>
+          <label class="check-card"><input type="checkbox" id="trunkCheck"><span><strong>Trunk 802.1Q</strong> permite todas las VLAN solicitadas</span></label>
+          <label class="check-card"><input type="checkbox" id="l3Check"><span><strong>Router-on-a-stick</strong> tiene una subinterfaz por VLAN</span></label>
+        </div>
+
+        <fieldset class="decision-box">
+          <legend>DICTAMEN</legend>
+          <label class="stamp-option approve-option"><input type="radio" name="decision" value="approve" checked><span>APROBADO</span></label>
+          <label class="stamp-option reject-option"><input type="radio" name="decision" value="reject"><span>RECHAZADO</span></label>
+          <select id="rejectReason" aria-label="Motivo del rechazo" disabled>
+            <option value="">Selecciona el motivo…</option>
+            <option value="CAPACITY">El bloque no tiene capacidad suficiente</option>
+            <option value="NO_L3">Falta un dispositivo de capa 3</option>
+            <option value="INVALID_REQUEST">La solicitud contradice las reglas de direccionamiento</option>
+          </select>
+        </fieldset>
+        <button class="pixel-button primary submit-button" type="submit">ENTREGAR DICTAMEN</button>
+      </form>
+
+      <section class="feedback" id="feedback" aria-live="polite" hidden></section>
+    </section>
+
+    <aside class="side-desk panel" aria-labelledby="shiftTitle">
+      <div class="panel-label">TURNO ACTUAL</div>
+      <h2 id="shiftTitle">Plan de aprendizaje</h2>
+      <ol class="case-list" id="caseList"></ol>
+      <div class="supervisor-note">
+        <div class="supervisor-icon">S</div>
+        <div><strong>Supervisora Salcedo</strong><p id="supervisorText">Primero calcula el tamaño; después ubica cada red.</p></div>
+      </div>
+      <button class="pixel-button secondary full" id="resetButton">Reiniciar progreso</button>
+    </aside>
+  </main>
+
+  <dialog id="manualDialog" class="manual-dialog">
+    <div class="manual-shell">
+      <header><div><p class="eyebrow">DOCUMENTO INTERNO</p><h2>Manual de campo</h2></div><button class="close-button" id="closeManual" aria-label="Cerrar manual">×</button></header>
+      <nav class="manual-tabs" id="manualTabs" aria-label="Capítulos del manual"></nav>
+      <article id="manualContent"></article>
+    </div>
+  </dialog>
+
+  <dialog id="introDialog" class="intro-dialog">
+    <div class="intro-card">
+      <p class="eyebrow">DIRECCIÓN GENERAL DE REDES</p>
+      <div class="intro-logo">RED<br><span>EN</span> REGLA</div>
+      <p>Los clientes traen bloques de direcciones y necesidades reales. Tu trabajo es diseñar una propuesta válida, justificarla y sellar el expediente.</p>
+      <div class="learning-contract"><span>OBSERVA</span><i></i><span>CALCULA</span><i></i><span>DECIDE</span></div>
+      <button class="pixel-button primary" id="startButton">ABRIR VENTANILLA</button>
+      <small>El progreso se guarda únicamente en este navegador.</small>
+    </div>
+  </dialog>
+
+  <dialog id="successDialog" class="success-dialog">
+    <div class="success-card">
+      <div class="stamp-big">EN REGLA</div>
+      <p class="eyebrow">EXPEDIENTE RESUELTO</p>
+      <h2 id="successTitle">¡Diseño aprobado!</h2>
+      <p id="successText"></p>
+      <button class="pixel-button primary" id="nextButton">SIGUIENTE EXPEDIENTE</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
