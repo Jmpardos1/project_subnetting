@@ -3,5 +3,6 @@
 .godot-qa/
 .tools/
 build/
+dist/*.import
 *.tmp
 

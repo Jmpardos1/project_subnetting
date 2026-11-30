@@ -43,6 +43,15 @@ var trunk_check: CheckBox
 var l3_check: CheckBox
 var info_dialog: InfoDialogPanel
 var tutorial: TutorialOverlay
+var briefing: CaseBriefing
+var token_tray: HBoxContainer
+var project_window: OfficeWindow
+var project_content: VBoxContainer
+var calculator_window: OfficeWindow
+var calculator_hosts: LineEdit
+var calculator_network: LineEdit
+var calculator_gateway: CheckBox
+var calculator_output: Label
 var result_dim: ColorRect
 var result_panel: PanelContainer
 var result_title: Label
@@ -56,8 +65,6 @@ func _ready() -> void:
 	_build_theme()
 	_build_interface()
 	_load_ticket(clampi(GameState.current_ticket, 0, tickets.size() - 1))
-	if not GameState.tutorial_complete:
-		call_deferred("_start_tutorial")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_manual"):
@@ -119,12 +126,16 @@ func _build_interface() -> void:
 	_build_top_bar()
 	_build_client_panel()
 	_build_workspace()
+	_build_office_tools()
 
 	info_dialog = InfoDialogPanel.new()
 	add_child(info_dialog)
 	tutorial = TutorialOverlay.new()
 	tutorial.completed.connect(_tutorial_completed)
 	add_child(tutorial)
+	briefing = CaseBriefing.new()
+	briefing.finished.connect(_briefing_finished)
+	add_child(briefing)
 	_build_result_overlay()
 
 	var scanlines := ScanlineOverlay.new()
@@ -164,8 +175,20 @@ func _build_top_bar() -> void:
 	row.add_child(day_label)
 	row.add_child(case_label)
 	row.add_child(score_label)
+	var project_button := Button.new()
+	project_button.text = "CARPETA"
+	project_button.tooltip_text = "Abrir las especificaciones del proyecto"
+	project_button.pressed.connect(_toggle_project_window)
+	row.add_child(project_button)
+	section_targets["proyecto"] = project_button
+	var calculator_button := Button.new()
+	calculator_button.text = "CALC."
+	calculator_button.tooltip_text = "Abrir la calculadora de subredes"
+	calculator_button.pressed.connect(_toggle_calculator_window)
+	row.add_child(calculator_button)
+	section_targets["calculadora"] = calculator_button
 	var manual_button := Button.new()
-	manual_button.text = "MANUAL [M]"
+	manual_button.text = "MANUAL"
 	manual_button.tooltip_text = "Abrir el manual en cualquier momento"
 	manual_button.pressed.connect(_show_info.bind("fundamentos"))
 	row.add_child(manual_button)
@@ -216,6 +239,7 @@ func _build_client_panel() -> void:
 	var block_title := _paper_label("BLOQUE ASIGNADO", 8)
 	block_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	block_header.add_child(block_title)
+	section_targets["bloque"] = block_header
 	block_header.add_child(_info_button("bloque", true))
 	block_label = _paper_label("—", 11)
 	block_label.add_theme_color_override("font_color", Color("#8b3238"))
@@ -257,7 +281,7 @@ func _build_workspace() -> void:
 	section_targets["diseno"] = header
 
 	var ruler_panel := PanelContainer.new()
-	ruler_panel.custom_minimum_size = Vector2(0, 61)
+	ruler_panel.custom_minimum_size = Vector2(0, 84)
 	ruler_panel.add_theme_stylebox_override("panel", _box(Color("#07140c"), BORDER, 1))
 	column.add_child(ruler_panel)
 	section_targets["regla"] = ruler_panel
@@ -275,7 +299,13 @@ func _build_workspace() -> void:
 	ruler_title.add_theme_font_size_override("font_size", 7)
 	ruler_header.add_child(ruler_title)
 	ruler_header.add_child(_info_button("regla"))
+	token_tray = HBoxContainer.new()
+	token_tray.custom_minimum_size = Vector2(0, 22)
+	token_tray.add_theme_constant_override("separation", 4)
+	ruler_column.add_child(token_tray)
+	section_targets["bandeja"] = token_tray
 	ruler = AddressRuler.new()
+	ruler.subnet_dropped.connect(_on_subnet_dropped)
 	ruler_column.add_child(ruler)
 
 	table_header = HBoxContainer.new()
@@ -284,7 +314,7 @@ func _build_workspace() -> void:
 	_build_table_header(false)
 
 	design_scroll = ScrollContainer.new()
-	design_scroll.custom_minimum_size = Vector2(0, 103)
+	design_scroll.custom_minimum_size = Vector2(0, 79)
 	design_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	design_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(design_scroll)
@@ -345,6 +375,119 @@ func _build_workspace() -> void:
 	submit.pressed.connect(_submit)
 	decision_row.add_child(submit)
 
+func _build_office_tools() -> void:
+	project_window = OfficeWindow.new()
+	project_window.setup("CARPETA DEL PROYECTO", Vector2(332, 252))
+	project_window.position = Vector2(44, 66)
+	project_window.hide()
+	add_child(project_window)
+	var project_scroll := ScrollContainer.new()
+	project_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	project_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	project_window.body.add_child(project_scroll)
+	project_content = VBoxContainer.new()
+	project_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	project_content.add_theme_constant_override("separation", 5)
+	project_scroll.add_child(project_content)
+
+	calculator_window = OfficeWindow.new()
+	calculator_window.setup("CALCULADORA DE SUBREDES", Vector2(310, 250))
+	calculator_window.position = Vector2(292, 72)
+	calculator_window.hide()
+	add_child(calculator_window)
+	var intro := _office_label("Introduce una necesidad. La calculadora explica el resultado; no resuelve el expediente por ti.", 8)
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	calculator_window.body.add_child(intro)
+	var hosts_row := HBoxContainer.new()
+	hosts_row.add_child(_office_label("EQUIPOS", 9))
+	calculator_hosts = _field("Ej. 60", 86)
+	calculator_hosts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hosts_row.add_child(calculator_hosts)
+	calculator_window.body.add_child(hosts_row)
+	var network_row := HBoxContainer.new()
+	network_row.add_child(_office_label("RED BASE", 9))
+	calculator_network = _field("Ej. 192.168.1.0", 140)
+	calculator_network.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	network_row.add_child(calculator_network)
+	calculator_window.body.add_child(network_row)
+	calculator_gateway = CheckBox.new()
+	calculator_gateway.text = "Reservar 1 IP para gateway"
+	calculator_gateway.button_pressed = true
+	calculator_gateway.add_theme_color_override("font_color", INK)
+	calculator_window.body.add_child(calculator_gateway)
+	var calculate := Button.new()
+	calculate.text = "CALCULAR Y EXPLICAR"
+	calculate.pressed.connect(_calculate_subnet)
+	calculator_window.body.add_child(calculate)
+	calculator_output = _office_label("RESULTADO: esperando datos.", 8)
+	calculator_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	calculator_output.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	calculator_window.body.add_child(calculator_output)
+
+func _toggle_project_window() -> void:
+	project_window.visible = not project_window.visible
+	if project_window.visible:
+		project_window.move_to_front()
+
+func _toggle_calculator_window() -> void:
+	calculator_window.visible = not calculator_window.visible
+	if calculator_window.visible:
+		calculator_window.move_to_front()
+
+func _refresh_project_window() -> void:
+	_clear_children(project_content)
+	var identity := _office_label("EXPEDIENTE %s  /  %s" % [ticket.get("id", ""), ticket.get("client", "")], 12)
+	identity.add_theme_color_override("font_color", Color("#7f2830"))
+	project_content.add_child(identity)
+	var story := _office_label(str(ticket.get("story", "")), 8)
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	project_content.add_child(story)
+	project_content.add_child(_office_rule())
+	project_content.add_child(_office_label("BLOQUE DISPONIBLE: %s" % ticket.get("block", ""), 10))
+	project_content.add_child(_office_label("REQUISITOS", 9))
+	for requirement in ticket.get("requirements", []):
+		var suffix := "sin gateway" if not requirement.get("gateway_required", true) else "+ gateway"
+		if requirement.has("vlan"):
+			suffix += "  /  VLAN %d" % int(requirement.vlan)
+		project_content.add_child(_office_label("• %s: %d equipos %s" % [requirement.name, int(requirement.hosts), suffix], 8))
+	project_content.add_child(_office_rule())
+	var rules := _office_label("REGLAS INTERNAS\n• Red y broadcast no se asignan a equipos.\n• El gateway usa la primera IP disponible.\n• Las subredes no pueden solaparse ni salir del bloque.", 8)
+	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	project_content.add_child(rules)
+
+func _calculate_subnet() -> void:
+	if not calculator_hosts.text.strip_edges().is_valid_int() or int(calculator_hosts.text) < 1:
+		calculator_output.text = "Escribe una cantidad de equipos mayor que cero."
+		return
+	var hosts := int(calculator_hosts.text)
+	var prefix := SubnetSolver.required_prefix(hosts, calculator_gateway.button_pressed)
+	if prefix < 0:
+		calculator_output.text = "La necesidad es demasiado grande para las reglas de esta oficina."
+		return
+	var total := IpMath.block_size(prefix)
+	var usable := IpMath.usable_hosts(prefix)
+	var needed := hosts + (1 if calculator_gateway.button_pressed else 0)
+	var explanation := "NECESITAS %d IP usables.\n/%d  ·  máscara %s\n%d direcciones totales, %d usables." % [needed, prefix, IpMath.prefix_to_mask(prefix), total, usable]
+	var parsed := IpMath.parse_ipv4(calculator_network.text.strip_edges())
+	if parsed.get("ok", false):
+		var network := IpMath.network_of(int(parsed.value), prefix)
+		explanation += "\n\nEjemplo alineado:\nRed %s/%d\nUsables %s — %s\nBroadcast %s" % [IpMath.ip_to_string(network), prefix, IpMath.ip_to_string(network + 1), IpMath.ip_to_string(IpMath.last_usable(network, prefix)), IpMath.ip_to_string(IpMath.broadcast_of(network, prefix))]
+	else:
+		explanation += "\n\nAñade una IP base para ver red, rango usable y broadcast."
+	calculator_output.text = explanation
+
+func _office_label(text_value: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.add_theme_color_override("font_color", INK)
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+func _office_rule() -> HSeparator:
+	var rule := HSeparator.new()
+	rule.add_theme_color_override("separator", Color("#73765f"))
+	return rule
+
 func _build_table_header(has_vlan: bool) -> void:
 	_clear_children(table_header)
 	table_header.add_child(_header_label("ÁREA", 88))
@@ -400,9 +543,12 @@ func _load_ticket(index: int) -> void:
 		hosts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		item.add_child(hosts)
 		requirements_box.add_child(item)
+	ruler.configure_ticket(ticket)
 	_build_rows()
+	_refresh_project_window()
 	_update_ruler()
 	SaveSystem.save_game()
+	call_deferred("_play_briefing")
 
 func _build_rows() -> void:
 	_clear_children(rows_box)
@@ -449,6 +595,28 @@ func _build_rows() -> void:
 			vlan.text_changed.connect(_on_design_changed)
 			row.add_child(vlan)
 		row_controls[str(requirement.name)] = {"network": network, "prefix": prefix, "gateway": gateway, "vlan": vlan}
+	_build_token_tray()
+
+func _build_token_tray() -> void:
+	_clear_children(token_tray)
+	var tray_label := Label.new()
+	tray_label.text = "BLOQUES"
+	tray_label.custom_minimum_size = Vector2(48, 20)
+	tray_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tray_label.add_theme_color_override("font_color", MUTED)
+	tray_label.add_theme_font_size_override("font_size", 7)
+	token_tray.add_child(tray_label)
+	var palette := [Color("#72e89b"), Color("#d6ad52"), Color("#77b5a3"), Color("#c9775f"), Color("#9abf64")]
+	var index := 0
+	for requirement in ticket.get("requirements", []):
+		var prefix := int(requirement.get("exact_prefix", SubnetSolver.required_prefix(int(requirement.hosts), requirement.get("gateway_required", true))))
+		var token := SubnetToken.new()
+		token.configure(str(requirement.name), prefix, int(requirement.hosts), palette[index % palette.size()])
+		if prefix < 0:
+			token.text = "%s · NO CABE" % requirement.name
+			token.disabled = true
+		token_tray.add_child(token)
+		index += 1
 
 func _collect_answer() -> Dictionary:
 	var subnets: Array[Dictionary] = []
@@ -479,6 +647,30 @@ func _update_ruler() -> void:
 	if ruler == null or ticket.is_empty():
 		return
 	ruler.set_segments(SubnetSolver.ruler_segments(ticket, _collect_answer().subnets))
+
+func _on_subnet_dropped(subnet_name: String, network: String, prefix: int, gateway: String) -> void:
+	var controls: Dictionary = row_controls.get(subnet_name, {})
+	if controls.is_empty():
+		return
+	var network_field: LineEdit = controls.network
+	var prefix_field: LineEdit = controls.prefix
+	network_field.text = network
+	prefix_field.text = str(prefix)
+	var gateway_field: LineEdit = controls.gateway
+	if gateway_field != null:
+		gateway_field.text = gateway
+	_update_ruler()
+	var tween := create_tween()
+	tween.tween_property(network_field, "modulate", PHOSPHOR, 0.08)
+	tween.tween_property(network_field, "modulate", Color.WHITE, 0.22)
+
+func _play_briefing() -> void:
+	if is_instance_valid(briefing):
+		briefing.play(ticket)
+
+func _briefing_finished() -> void:
+	if not GameState.tutorial_complete and GameState.current_ticket == 0:
+		_start_tutorial()
 
 func _decision_changed(pressed: bool, is_reject: bool) -> void:
 	if not pressed:

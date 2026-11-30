@@ -1,33 +1,57 @@
 [
   {
-    "title": "Lee el expediente",
-    "body": "El cliente entrega un bloque padre y una lista de áreas. Tu primera tarea es calcular cuántas IP necesita realmente cada una.",
+    "title": "Tu primer turno en TI",
+    "body": "Tu trabajo es convertir una solicitud de equipos en subredes válidas. No necesitas experiencia: este expediente te enseñará la teoría y las reglas mientras lo resuelves.",
     "target": "solicitud"
   },
   {
-    "title": "Calcula antes de repartir",
-    "body": "Suma una IP para el gateway. Luego elige el prefijo más pequeño que alcance. Para 60 equipos necesitas 61 usables: /26 ofrece 62.",
-    "target": "diseno"
+    "title": "Qué es una dirección IPv4",
+    "body": "Una IPv4 identifica un dispositivo con cuatro números de 0 a 255, por ejemplo 192.168.50.10. Una subred agrupa direcciones que pertenecen al mismo segmento.",
+    "target": "solicitud"
   },
   {
-    "title": "Mira la regla",
-    "body": "La regla convierte números en espacio. Si dos franjas se pisan o una sale del borde, el diseño no es válido.",
+    "title": "El bloque padre y su /24",
+    "body": "El bloque asignado es todo el espacio que puedes repartir. El /24 indica cuántos bits describen la red: deja 256 direcciones, desde .0 hasta .255. No puedes salir de ese rango.",
+    "target": "bloque"
+  },
+  {
+    "title": "Equipos, gateway y capacidad",
+    "body": "Cada área necesita una IP por equipo y otra para su gateway. Además, la primera dirección es la red y la última es broadcast. Por eso 60 equipos + gateway requieren 61 usables: un /26 ofrece 62.",
+    "target": "proyecto"
+  },
+  {
+    "title": "La carpeta del proyecto",
+    "body": "Abre CARPETA cuando quieras revisar la historia, el bloque, las áreas y las reglas. Es una ventana de oficina: puedes arrastrarla por el encabezado y seguir viendo la mesa.",
+    "target": "proyecto"
+  },
+  {
+    "title": "Calcula sin memorizar",
+    "body": "CALC. convierte una cantidad de equipos en prefijo, máscara, rango usable y broadcast. Úsala para comprender el cálculo y luego aplica el resultado en la mesa.",
+    "target": "calculadora"
+  },
+  {
+    "title": "Arrastra un bloque",
+    "body": "Cada ficha de la bandeja representa un área con el tamaño mínimo correcto. Arrástrala sobre la regla: el juego la encaja en una frontera válida y completa red, prefijo y gateway.",
+    "target": "bandeja"
+  },
+  {
+    "title": "Lee la regla de direcciones",
+    "body": "La regla convierte números en espacio. Las franjas no pueden pisarse ni cruzar el borde. Los huecos sí son válidos, aunque un buen diseño evita desperdiciar direcciones.",
     "target": "regla"
   },
   {
-    "title": "Usa la primera usable",
-    "body": "Después de la dirección de red viene la primera usable. Esa será el gateway según la convención de la empresa.",
+    "title": "Red, gateway y broadcast",
+    "body": "La dirección de red nombra la subred y no se asigna. La siguiente es la primera usable y aquí será el gateway. La última es broadcast; los equipos ocupan las direcciones intermedias.",
     "target": "gateway"
   },
   {
-    "title": "Emite un dictamen",
-    "body": "Aprueba cuando el diseño sea realizable. Si la solicitud es imposible, recházala e indica el motivo técnico.",
+    "title": "Emite tu dictamen",
+    "body": "Selecciona APROBADO si existe un diseño válido. Si el encargo no cabe o incumple una regla, selecciona RECHAZADO y el motivo técnico. ENTREGAR activa la revisión.",
     "target": "dictamen"
   },
   {
-    "title": "La ayuda no desaparece",
-    "body": "Los botones [i] siguen activos después del tutorial. Úsalos para recordar qué hace cada sección o columna.",
+    "title": "La ayuda siempre queda disponible",
+    "body": "El tutorial termina, pero los botones [i], la carpeta, la calculadora y el manual siguen activos. No se espera que memorices todo: se espera que puedas razonar el diseño.",
     "target": "ayuda"
   }
 ]
-

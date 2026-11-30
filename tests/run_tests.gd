@@ -4,7 +4,8 @@ const TEST_FILES := [
 	"res://tests/test_ip_math.gd",
 	"res://tests/test_solver.gd",
 	"res://tests/test_validator.gd",
-	"res://tests/test_ticket_gen.gd"
+	"res://tests/test_ticket_gen.gd",
+	"res://tests/test_experience.gd"
 ]
 
 func _initialize() -> void:
