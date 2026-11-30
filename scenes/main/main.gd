@@ -1,0 +1,687 @@
+extends Control
+
+const BG := Color("#06100a")
+const PANEL := Color("#0b1a11")
+const PANEL_ALT := Color("#102519")
+const BORDER := Color("#28583a")
+const PHOSPHOR := Color("#72f19b")
+const PHOSPHOR_DIM := Color("#5fa474")
+const AMBER := Color("#d6a84b")
+const PAPER := Color("#b7b69a")
+const PAPER_DARK := Color("#92947a")
+const INK := Color("#172118")
+const TEXT := Color("#d6dfd5")
+const MUTED := Color("#82998a")
+const ERROR := Color("#c35b55")
+
+var tickets: Array = []
+var manual_pages: Dictionary = {}
+var tutorial_steps: Array = []
+var ticket: Dictionary = {}
+var row_controls: Dictionary = {}
+var section_targets: Dictionary = {}
+
+var day_label: Label
+var case_label: Label
+var score_label: Label
+var ticket_code_label: Label
+var client_label: Label
+var story_label: Label
+var block_label: Label
+var requirements_box: VBoxContainer
+var hint_label: Label
+var hint_button: Button
+var rows_box: VBoxContainer
+var table_header: HBoxContainer
+var ruler: AddressRuler
+var approve_button: Button
+var reject_button: Button
+var reject_reason: OptionButton
+var design_scroll: ScrollContainer
+var vlan_controls: VBoxContainer
+var trunk_check: CheckBox
+var l3_check: CheckBox
+var info_dialog: InfoDialogPanel
+var tutorial: TutorialOverlay
+var result_dim: ColorRect
+var result_panel: PanelContainer
+var result_title: Label
+var result_body: VBoxContainer
+var result_action: Button
+var result_success := false
+
+func _ready() -> void:
+	_load_content()
+	SaveSystem.load_game()
+	_build_theme()
+	_build_interface()
+	_load_ticket(clampi(GameState.current_ticket, 0, tickets.size() - 1))
+	if not GameState.tutorial_complete:
+		call_deferred("_start_tutorial")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_manual"):
+		_show_info("fundamentos")
+
+func _load_content() -> void:
+	for path in ["res://data/tickets/day1.json", "res://data/tickets/day2.json", "res://data/tickets/day3.json"]:
+		var value = _read_json(path)
+		if typeof(value) == TYPE_ARRAY:
+			tickets.append_array(value)
+	var manual = _read_json("res://data/manual/pages.json")
+	if typeof(manual) == TYPE_DICTIONARY:
+		manual_pages = manual
+	var lesson = _read_json("res://data/lessons/day1.json")
+	if typeof(lesson) == TYPE_ARRAY:
+		tutorial_steps = lesson
+
+func _read_json(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("No se pudo abrir %s" % path)
+		return null
+	var value = JSON.parse_string(file.get_as_text())
+	if value == null:
+		push_error("JSON inválido: %s" % path)
+	return value
+
+func _build_theme() -> void:
+	var ui_theme := Theme.new()
+	ui_theme.default_font_size = 9
+	ui_theme.set_color("font_color", "Label", TEXT)
+	ui_theme.set_color("font_color", "Button", TEXT)
+	ui_theme.set_color("font_hover_color", "Button", PHOSPHOR)
+	ui_theme.set_color("font_pressed_color", "Button", BG)
+	ui_theme.set_color("font_color", "LineEdit", PHOSPHOR)
+	ui_theme.set_color("caret_color", "LineEdit", AMBER)
+	ui_theme.set_color("font_color", "CheckBox", TEXT)
+	ui_theme.set_color("font_color", "OptionButton", TEXT)
+	ui_theme.set_stylebox("normal", "Button", _box(PANEL_ALT, BORDER, 1))
+	ui_theme.set_stylebox("hover", "Button", _box(Color("#173524"), PHOSPHOR_DIM, 1))
+	ui_theme.set_stylebox("pressed", "Button", _box(PHOSPHOR, PHOSPHOR, 1))
+	ui_theme.set_stylebox("focus", "Button", _box(Color("#173524"), AMBER, 1))
+	ui_theme.set_stylebox("normal", "LineEdit", _box(Color("#06100a"), BORDER, 1))
+	ui_theme.set_stylebox("focus", "LineEdit", _box(Color("#07150d"), PHOSPHOR, 1))
+	ui_theme.set_stylebox("read_only", "LineEdit", _box(Color("#101710"), BORDER, 1))
+	ui_theme.set_stylebox("normal", "OptionButton", _box(PANEL_ALT, BORDER, 1))
+	ui_theme.set_stylebox("hover", "OptionButton", _box(Color("#173524"), PHOSPHOR_DIM, 1))
+	ui_theme.set_stylebox("pressed", "OptionButton", _box(PHOSPHOR, PHOSPHOR, 1))
+	ui_theme.set_stylebox("panel", "PanelContainer", _box(PANEL, BORDER, 1))
+	theme = ui_theme
+
+func _build_interface() -> void:
+	var background := ColorRect.new()
+	background.color = BG
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+
+	_build_top_bar()
+	_build_client_panel()
+	_build_workspace()
+
+	info_dialog = InfoDialogPanel.new()
+	add_child(info_dialog)
+	tutorial = TutorialOverlay.new()
+	tutorial.completed.connect(_tutorial_completed)
+	add_child(tutorial)
+	_build_result_overlay()
+
+	var scanlines := ScanlineOverlay.new()
+	scanlines.z_index = 100
+	add_child(scanlines)
+
+func _build_top_bar() -> void:
+	var bar := PanelContainer.new()
+	bar.position = Vector2(0, 0)
+	bar.size = Vector2(640, 34)
+	bar.add_theme_stylebox_override("panel", _box(Color("#08160e"), PHOSPHOR_DIM, 1))
+	add_child(bar)
+	var margin := _margin(8, 5, 8, 4)
+	bar.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	margin.add_child(row)
+	var mark := Label.new()
+	mark.text = "/24"
+	mark.add_theme_color_override("font_color", BG)
+	mark.add_theme_color_override("font_shadow_color", PHOSPHOR)
+	mark.add_theme_constant_override("shadow_offset_x", 1)
+	mark.add_theme_constant_override("shadow_offset_y", 1)
+	mark.add_theme_font_size_override("font_size", 13)
+	row.add_child(mark)
+	var title := Label.new()
+	title.text = "SUBNETTING: MISIÓN /24"
+	title.add_theme_color_override("font_color", PHOSPHOR)
+	title.add_theme_font_size_override("font_size", 12)
+	row.add_child(title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	day_label = _status_label("DÍA 1")
+	case_label = _status_label("CASO 1/5")
+	score_label = _status_label("PTS 1000")
+	row.add_child(day_label)
+	row.add_child(case_label)
+	row.add_child(score_label)
+	var manual_button := Button.new()
+	manual_button.text = "MANUAL [M]"
+	manual_button.tooltip_text = "Abrir el manual en cualquier momento"
+	manual_button.pressed.connect(_show_info.bind("fundamentos"))
+	row.add_child(manual_button)
+	section_targets["ayuda"] = manual_button
+
+func _build_client_panel() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(8, 42)
+	panel.size = Vector2(184, 310)
+	panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 1))
+	add_child(panel)
+	section_targets["solicitud"] = panel
+	var margin := _margin(8, 8, 8, 8)
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	margin.add_child(column)
+
+	var header := _section_header("VENTANILLA · EXPEDIENTE", "solicitud")
+	column.add_child(header)
+	ticket_code_label = Label.new()
+	ticket_code_label.add_theme_color_override("font_color", AMBER)
+	ticket_code_label.add_theme_font_size_override("font_size", 8)
+	column.add_child(ticket_code_label)
+	client_label = Label.new()
+	client_label.add_theme_color_override("font_color", PHOSPHOR)
+	client_label.add_theme_font_size_override("font_size", 13)
+	client_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(client_label)
+	story_label = Label.new()
+	story_label.custom_minimum_size = Vector2(0, 42)
+	story_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_label.add_theme_color_override("font_color", MUTED)
+	story_label.add_theme_font_size_override("font_size", 8)
+	column.add_child(story_label)
+
+	var paper := PanelContainer.new()
+	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	paper.add_theme_stylebox_override("panel", _box(PAPER, PAPER_DARK, 1))
+	column.add_child(paper)
+	var paper_margin := _margin(7, 6, 7, 5)
+	paper.add_child(paper_margin)
+	var paper_column := VBoxContainer.new()
+	paper_column.add_theme_constant_override("separation", 3)
+	paper_margin.add_child(paper_column)
+	var block_header := HBoxContainer.new()
+	paper_column.add_child(block_header)
+	var block_title := _paper_label("BLOQUE ASIGNADO", 8)
+	block_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	block_header.add_child(block_title)
+	block_header.add_child(_info_button("bloque", true))
+	block_label = _paper_label("—", 11)
+	block_label.add_theme_color_override("font_color", Color("#8b3238"))
+	paper_column.add_child(block_label)
+	var line := HSeparator.new()
+	line.add_theme_color_override("separator", Color("#73765f"))
+	paper_column.add_child(line)
+	requirements_box = VBoxContainer.new()
+	requirements_box.add_theme_constant_override("separation", 2)
+	paper_column.add_child(requirements_box)
+
+	hint_label = Label.new()
+	hint_label.hide()
+	hint_label.custom_minimum_size = Vector2(0, 34)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.add_theme_color_override("font_color", AMBER)
+	hint_label.add_theme_font_size_override("font_size", 8)
+	column.add_child(hint_label)
+	hint_button = Button.new()
+	hint_button.text = "SOLICITAR PISTA · 0/3"
+	hint_button.tooltip_text = "Las pistas son graduales y reducen 5 puntos"
+	hint_button.pressed.connect(_show_hint)
+	column.add_child(hint_button)
+
+func _build_workspace() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(200, 42)
+	panel.size = Vector2(432, 310)
+	panel.add_theme_stylebox_override("panel", _box(PANEL, BORDER, 1))
+	add_child(panel)
+	var margin := _margin(8, 7, 8, 7)
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+
+	var header := _section_header("MESA DE DISEÑO · PROPUESTA", "diseno")
+	column.add_child(header)
+	section_targets["diseno"] = header
+
+	var ruler_panel := PanelContainer.new()
+	ruler_panel.custom_minimum_size = Vector2(0, 61)
+	ruler_panel.add_theme_stylebox_override("panel", _box(Color("#07140c"), BORDER, 1))
+	column.add_child(ruler_panel)
+	section_targets["regla"] = ruler_panel
+	var ruler_margin := _margin(6, 4, 6, 5)
+	ruler_panel.add_child(ruler_margin)
+	var ruler_column := VBoxContainer.new()
+	ruler_column.add_theme_constant_override("separation", 2)
+	ruler_margin.add_child(ruler_column)
+	var ruler_header := HBoxContainer.new()
+	ruler_column.add_child(ruler_header)
+	var ruler_title := Label.new()
+	ruler_title.text = "REGLA DE DIRECCIONES · 0%                              100%"
+	ruler_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ruler_title.add_theme_color_override("font_color", MUTED)
+	ruler_title.add_theme_font_size_override("font_size", 7)
+	ruler_header.add_child(ruler_title)
+	ruler_header.add_child(_info_button("regla"))
+	ruler = AddressRuler.new()
+	ruler_column.add_child(ruler)
+
+	table_header = HBoxContainer.new()
+	table_header.add_theme_constant_override("separation", 4)
+	column.add_child(table_header)
+	_build_table_header(false)
+
+	design_scroll = ScrollContainer.new()
+	design_scroll.custom_minimum_size = Vector2(0, 103)
+	design_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	design_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(design_scroll)
+	rows_box = VBoxContainer.new()
+	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows_box.add_theme_constant_override("separation", 3)
+	design_scroll.add_child(rows_box)
+
+	vlan_controls = VBoxContainer.new()
+	vlan_controls.add_theme_constant_override("separation", 1)
+	vlan_controls.hide()
+	column.add_child(vlan_controls)
+	trunk_check = CheckBox.new()
+	trunk_check.text = "Trunk permite todas las VLAN"
+	trunk_check.tooltip_text = "Un trunk 802.1Q transporta varias VLAN entre dispositivos"
+	vlan_controls.add_child(trunk_check)
+	l3_check = CheckBox.new()
+	l3_check.text = "Router-on-a-stick por VLAN"
+	l3_check.tooltip_text = "La comunicación entre VLANs necesita un dispositivo de capa 3"
+	vlan_controls.add_child(l3_check)
+
+	var decision_panel := PanelContainer.new()
+	decision_panel.custom_minimum_size = Vector2(0, 39)
+	decision_panel.add_theme_stylebox_override("panel", _box(Color("#08150d"), BORDER, 1))
+	column.add_child(decision_panel)
+	section_targets["dictamen"] = decision_panel
+	var decision_margin := _margin(4, 4, 4, 4)
+	decision_panel.add_child(decision_margin)
+	var decision_row := HBoxContainer.new()
+	decision_row.add_theme_constant_override("separation", 4)
+	decision_margin.add_child(decision_row)
+	decision_row.add_child(_info_button("dictamen"))
+	var group := ButtonGroup.new()
+	approve_button = Button.new()
+	approve_button.text = "APROBADO"
+	approve_button.toggle_mode = true
+	approve_button.button_group = group
+	approve_button.button_pressed = true
+	approve_button.toggled.connect(_decision_changed.bind(false))
+	decision_row.add_child(approve_button)
+	reject_button = Button.new()
+	reject_button.text = "RECHAZADO"
+	reject_button.toggle_mode = true
+	reject_button.button_group = group
+	reject_button.toggled.connect(_decision_changed.bind(true))
+	decision_row.add_child(reject_button)
+	reject_reason = OptionButton.new()
+	reject_reason.add_item("Motivo…", 0)
+	reject_reason.add_item("Capacidad insuficiente", 1)
+	reject_reason.add_item("Falta capa 3", 2)
+	reject_reason.add_item("Solicitud inválida", 3)
+	reject_reason.disabled = true
+	reject_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	decision_row.add_child(reject_reason)
+	var submit := Button.new()
+	submit.text = "ENTREGAR"
+	submit.add_theme_color_override("font_color", PHOSPHOR)
+	submit.pressed.connect(_submit)
+	decision_row.add_child(submit)
+
+func _build_table_header(has_vlan: bool) -> void:
+	_clear_children(table_header)
+	table_header.add_child(_header_label("ÁREA", 88))
+	var network_box := HBoxContainer.new()
+	network_box.custom_minimum_size = Vector2(105, 0)
+	network_box.add_child(_header_label("RED", 0, true))
+	network_box.add_child(_info_button("direccion_red"))
+	table_header.add_child(network_box)
+	var prefix_box := HBoxContainer.new()
+	prefix_box.custom_minimum_size = Vector2(52, 0)
+	prefix_box.add_child(_header_label("/", 0, true))
+	var prefix_info := _info_button("prefijo")
+	prefix_box.add_child(prefix_info)
+	table_header.add_child(prefix_box)
+	var gateway_box := HBoxContainer.new()
+	gateway_box.custom_minimum_size = Vector2(112, 0)
+	gateway_box.add_child(_header_label("GATEWAY", 0, true))
+	var gateway_info := _info_button("gateway")
+	gateway_box.add_child(gateway_info)
+	section_targets["gateway"] = gateway_info
+	table_header.add_child(gateway_box)
+	if has_vlan:
+		table_header.add_child(_header_label("VLAN", 38))
+
+func _load_ticket(index: int) -> void:
+	GameState.current_ticket = index
+	GameState.hints_used = 0
+	GameState.attempts = 0
+	ticket = tickets[index]
+	day_label.text = "DÍA %d" % int(ticket.get("day", 1))
+	case_label.text = "CASO %d/%d" % [index + 1, tickets.size()]
+	score_label.text = "PTS %d" % GameState.score
+	ticket_code_label.text = "EXP. %s%s" % [ticket.id, " · GUIADO" if ticket.get("guided", false) else ""]
+	client_label.text = str(ticket.client)
+	story_label.text = "“%s”" % str(ticket.story)
+	block_label.text = str(ticket.block)
+	hint_label.hide()
+	hint_button.disabled = false
+	hint_button.text = "SOLICITAR PISTA · 0/3"
+	approve_button.button_pressed = true
+	reject_reason.select(0)
+	reject_reason.disabled = true
+	_clear_children(requirements_box)
+	for requirement in ticket.get("requirements", []):
+		var item := HBoxContainer.new()
+		var name := _paper_label(str(requirement.name), 8)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item.add_child(name)
+		var detail := "%d %s" % [int(requirement.hosts), "extremos" if requirement.get("p2p", false) else "equipos"]
+		if requirement.has("vlan"):
+			detail += " · V%d" % int(requirement.vlan)
+		var hosts := _paper_label(detail, 7)
+		hosts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		item.add_child(hosts)
+		requirements_box.add_child(item)
+	_build_rows()
+	_update_ruler()
+	SaveSystem.save_game()
+
+func _build_rows() -> void:
+	_clear_children(rows_box)
+	row_controls.clear()
+	var has_vlan: bool = ticket.get("vlan_challenge", false)
+	_build_table_header(has_vlan)
+	vlan_controls.visible = has_vlan
+	trunk_check.button_pressed = false
+	l3_check.button_pressed = false
+	for requirement in ticket.get("requirements", []):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		rows_box.add_child(row)
+		var area := Label.new()
+		area.text = str(requirement.name)
+		area.custom_minimum_size = Vector2(88, 22)
+		area.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		area.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		area.tooltip_text = "%s · %d %s" % [requirement.name, requirement.hosts, "extremos" if requirement.get("p2p", false) else "equipos"]
+		row.add_child(area)
+		var network := _field("Ej. 192.168.1.0", 105)
+		network.text_changed.connect(_on_design_changed)
+		row.add_child(network)
+		var prefix := _field("26", 52)
+		prefix.max_length = 2
+		prefix.text_changed.connect(_on_design_changed)
+		row.add_child(prefix)
+		var gateway: LineEdit = null
+		if requirement.get("gateway_required", true):
+			gateway = _field("Primera usable", 112)
+			gateway.text_changed.connect(_on_design_changed)
+			row.add_child(gateway)
+		else:
+			var ends := Label.new()
+			ends.text = "2 IP usables"
+			ends.custom_minimum_size = Vector2(112, 22)
+			ends.add_theme_color_override("font_color", MUTED)
+			ends.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			row.add_child(ends)
+		var vlan: LineEdit = null
+		if has_vlan:
+			vlan = _field(str(requirement.get("vlan", "")), 38)
+			vlan.max_length = 4
+			vlan.text_changed.connect(_on_design_changed)
+			row.add_child(vlan)
+		row_controls[str(requirement.name)] = {"network": network, "prefix": prefix, "gateway": gateway, "vlan": vlan}
+
+func _collect_answer() -> Dictionary:
+	var subnets: Array[Dictionary] = []
+	for requirement in ticket.get("requirements", []):
+		var controls: Dictionary = row_controls[str(requirement.name)]
+		var gateway: LineEdit = controls.gateway
+		var vlan: LineEdit = controls.vlan
+		subnets.append({
+			"name": requirement.name,
+			"network": controls.network.text.strip_edges(),
+			"prefix": int(controls.prefix.text) if controls.prefix.text.is_valid_int() else -1,
+			"gateway": "" if gateway == null else gateway.text.strip_edges(),
+			"vlan": 0 if vlan == null or not vlan.text.is_valid_int() else int(vlan.text)
+		})
+	var reasons := ["", "CAPACITY", "NO_L3", "INVALID_REQUEST"]
+	return {
+		"decision": "reject" if reject_button.button_pressed else "approve",
+		"reject_reason": reasons[reject_reason.selected],
+		"subnets": subnets,
+		"trunk_ready": trunk_check.button_pressed,
+		"l3_ready": l3_check.button_pressed
+	}
+
+func _on_design_changed(_value: String = "") -> void:
+	_update_ruler()
+
+func _update_ruler() -> void:
+	if ruler == null or ticket.is_empty():
+		return
+	ruler.set_segments(SubnetSolver.ruler_segments(ticket, _collect_answer().subnets))
+
+func _decision_changed(pressed: bool, is_reject: bool) -> void:
+	if not pressed:
+		return
+	reject_reason.disabled = not is_reject
+	design_scroll.modulate = Color(1, 1, 1, 0.32) if is_reject else Color.WHITE
+	design_scroll.mouse_filter = Control.MOUSE_FILTER_IGNORE if is_reject else Control.MOUSE_FILTER_PASS
+
+func _show_hint() -> void:
+	var hints: Array = ticket.get("hints", [])
+	if GameState.hints_used >= hints.size():
+		return
+	GameState.hints_used += 1
+	GameState.score = maxi(0, GameState.score - 5)
+	hint_label.text = "PISTA %d · %s" % [GameState.hints_used, hints[GameState.hints_used - 1]]
+	hint_label.show()
+	hint_button.text = "SOLICITAR PISTA · %d/3" % GameState.hints_used
+	hint_button.disabled = GameState.hints_used >= hints.size()
+	score_label.text = "PTS %d" % GameState.score
+	SaveSystem.save_game()
+
+func _submit() -> void:
+	GameState.attempts += 1
+	var errors := SubnetValidator.validate(ticket, _collect_answer())
+	if errors.is_empty():
+		var bonus := maxi(20, 100 - GameState.hints_used * 15 - (GameState.attempts - 1) * 10)
+		GameState.score += bonus
+		score_label.text = "PTS %d" % GameState.score
+		_show_result([], "EXPEDIENTE RESUELTO", "El diseño es consistente. +%d puntos" % bonus, true)
+	else:
+		GameState.score = maxi(0, GameState.score - mini(errors.size() * 8, 40))
+		score_label.text = "PTS %d" % GameState.score
+		_show_result(errors, "CITACIONES DEL REVISOR", "Corrige el diseño y vuelve a entregarlo.", false)
+	SaveSystem.save_game()
+
+func _build_result_overlay() -> void:
+	result_dim = ColorRect.new()
+	result_dim.color = Color(0.0, 0.02, 0.01, 0.78)
+	result_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	result_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	result_dim.z_index = 70
+	result_dim.hide()
+	add_child(result_dim)
+	result_panel = PanelContainer.new()
+	result_panel.position = Vector2(112, 62)
+	result_panel.size = Vector2(416, 236)
+	result_panel.z_index = 71
+	result_panel.add_theme_stylebox_override("panel", _box(PANEL, AMBER, 2))
+	result_panel.hide()
+	add_child(result_panel)
+	var margin := _margin(14, 12, 14, 12)
+	result_panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 7)
+	margin.add_child(column)
+	result_title = Label.new()
+	result_title.add_theme_color_override("font_color", AMBER)
+	result_title.add_theme_font_size_override("font_size", 15)
+	column.add_child(result_title)
+	result_body = VBoxContainer.new()
+	result_body.add_theme_constant_override("separation", 4)
+	result_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(result_body)
+	result_action = Button.new()
+	result_action.custom_minimum_size = Vector2(0, 28)
+	result_action.pressed.connect(_result_action_pressed)
+	column.add_child(result_action)
+
+func _show_result(errors: Array[Dictionary], title_text: String, summary: String, success: bool) -> void:
+	result_success = success
+	result_title.text = title_text
+	_clear_children(result_body)
+	var summary_label := Label.new()
+	summary_label.text = summary
+	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary_label.add_theme_color_override("font_color", PHOSPHOR if success else TEXT)
+	result_body.add_child(summary_label)
+	if success:
+		var stamp := Label.new()
+		stamp.text = "[ SUBNET OK ]"
+		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stamp.add_theme_color_override("font_color", PHOSPHOR)
+		stamp.add_theme_font_size_override("font_size", 24)
+		stamp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		result_body.add_child(stamp)
+		result_action.text = "SIGUIENTE EXPEDIENTE" if GameState.current_ticket < tickets.size() - 1 else "VER RESULTADO FINAL"
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var list := VBoxContainer.new()
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		result_body.add_child(scroll)
+		for error in errors:
+			var citation := Button.new()
+			citation.text = "%s · %s   [VER AYUDA]" % [error.code, error.message]
+			citation.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			citation.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			citation.tooltip_text = str(error.message)
+			citation.pressed.connect(_show_info.bind(str(error.manual_page)))
+			list.add_child(citation)
+		result_action.text = "VOLVER A CORREGIR"
+	result_dim.show()
+	result_panel.show()
+
+func _result_action_pressed() -> void:
+	result_dim.hide()
+	result_panel.hide()
+	if not result_success:
+		return
+	if GameState.current_ticket < tickets.size() - 1:
+		_load_ticket(GameState.current_ticket + 1)
+	else:
+		_show_result([], "TURNO COMPLETADO", "Ya puedes dimensionar subredes, justificar rechazos, reservar /30 y relacionar VLAN con subnetting.", false)
+
+func _start_tutorial() -> void:
+	tutorial.start(tutorial_steps, section_targets)
+
+func _tutorial_completed() -> void:
+	GameState.tutorial_complete = true
+	SaveSystem.save_game()
+
+func _show_info(key: String) -> void:
+	var page: Dictionary = manual_pages.get(key, manual_pages.get("fundamentos", {}))
+	info_dialog.show_page(page)
+
+func _section_header(text: String, info_key: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = text
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_color_override("font_color", PHOSPHOR)
+	label.add_theme_font_size_override("font_size", 9)
+	row.add_child(label)
+	row.add_child(_info_button(info_key))
+	return row
+
+func _info_button(key: String, paper_style: bool = false) -> Button:
+	var button := Button.new()
+	button.text = "[i]"
+	button.custom_minimum_size = Vector2(24, 18)
+	button.tooltip_text = "Ver para qué sirve esta parte"
+	button.pressed.connect(_show_info.bind(key))
+	if paper_style:
+		button.add_theme_color_override("font_color", INK)
+		button.add_theme_stylebox_override("normal", _box(PAPER_DARK, Color("#60644f"), 1))
+		button.add_theme_stylebox_override("hover", _box(Color("#d2cfae"), INK, 1))
+	return button
+
+func _field(placeholder: String, width: float) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	field.custom_minimum_size = Vector2(width, 22)
+	field.add_theme_font_size_override("font_size", 8)
+	return field
+
+func _header_label(text: String, width: float, expand: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size = Vector2(width, 16)
+	label.add_theme_color_override("font_color", MUTED)
+	label.add_theme_font_size_override("font_size", 7)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if expand:
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+func _paper_label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", INK)
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+func _status_label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_color", AMBER)
+	label.add_theme_font_size_override("font_size", 8)
+	return label
+
+func _margin(left: int, top: int, right: int, bottom: int) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", left)
+	margin.add_theme_constant_override("margin_top", top)
+	margin.add_theme_constant_override("margin_right", right)
+	margin.add_theme_constant_override("margin_bottom", bottom)
+	return margin
+
+func _box(color: Color, border: Color, width: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.corner_radius_top_left = 1
+	style.corner_radius_top_right = 1
+	style.corner_radius_bottom_left = 1
+	style.corner_radius_bottom_right = 1
+	return style
+
+func _clear_children(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()
+

@@ -1,0 +1,33 @@
+[
+  {
+    "title": "Lee el expediente",
+    "body": "El cliente entrega un bloque padre y una lista de áreas. Tu primera tarea es calcular cuántas IP necesita realmente cada una.",
+    "target": "solicitud"
+  },
+  {
+    "title": "Calcula antes de repartir",
+    "body": "Suma una IP para el gateway. Luego elige el prefijo más pequeño que alcance. Para 60 equipos necesitas 61 usables: /26 ofrece 62.",
+    "target": "diseno"
+  },
+  {
+    "title": "Mira la regla",
+    "body": "La regla convierte números en espacio. Si dos franjas se pisan o una sale del borde, el diseño no es válido.",
+    "target": "regla"
+  },
+  {
+    "title": "Usa la primera usable",
+    "body": "Después de la dirección de red viene la primera usable. Esa será el gateway según la convención de la empresa.",
+    "target": "gateway"
+  },
+  {
+    "title": "Emite un dictamen",
+    "body": "Aprueba cuando el diseño sea realizable. Si la solicitud es imposible, recházala e indica el motivo técnico.",
+    "target": "dictamen"
+  },
+  {
+    "title": "La ayuda no desaparece",
+    "body": "Los botones [i] siguen activos después del tutorial. Úsalos para recordar qué hace cada sección o columna.",
+    "target": "ayuda"
+  }
+]
+

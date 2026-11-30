@@ -6,7 +6,7 @@
 
 ## 0:45–1:25 · La propuesta — Integrante 2
 
-“Subnetting: Misión /24 es una ventanilla de arquitectura IP. Llegan clientes con un bloque y necesidades reales. El estudiante debe construir una propuesta y sellarla como aprobada o rechazada. El motor no compara con una respuesta única: valida alineación, capacidad, límites, solapamientos y gateways.”
+“Subnetting: Misión /24 es una ventanilla de arquitectura IP construida en Godot. Llegan clientes con un bloque y necesidades reales. El estudiante debe construir una propuesta y sellarla como aprobada o rechazada. El motor no compara con una respuesta única: valida alineación, capacidad, límites, solapamientos y gateways. Cada parte de la mesa conserva ayuda contextual con un ejemplo, aun después del tutorial.”
 
 ## 1:25–3:40 · Demostración — Todo el grupo
 

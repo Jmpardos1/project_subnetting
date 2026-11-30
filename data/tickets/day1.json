@@ -1,0 +1,61 @@
+[
+  {
+    "id": "D1-01",
+    "day": 1,
+    "guided": true,
+    "possible": true,
+    "client": "Supermercado Alborada",
+    "story": "Abrimos cuatro zonas. Necesitamos el mismo espacio para cada una y queremos dejar todo bien ordenado.",
+    "block": "192.168.10.0/24",
+    "requirements": [
+      {"name": "Cajas", "hosts": 60, "exact_prefix": 26},
+      {"name": "Oficina", "hosts": 60, "exact_prefix": 26},
+      {"name": "Bodega", "hosts": 60, "exact_prefix": 26},
+      {"name": "Visitas", "hosts": 60, "exact_prefix": 26}
+    ],
+    "hints": [
+      "Un /24 tiene 256 direcciones. Al dividirlo en cuatro partes iguales, cada parte recibe 64.",
+      "64 direcciones corresponden a /26 y dejan 62 IP usables.",
+      "Las redes /26 empiezan en .0, .64, .128 y .192. El gateway es la primera usable."
+    ]
+  },
+  {
+    "id": "D1-02",
+    "day": 1,
+    "guided": false,
+    "possible": true,
+    "client": "Instituto Horizonte",
+    "story": "El laboratorio es grande, pero administración y los sensores necesitan mucho menos. No desperdicie el bloque.",
+    "block": "192.168.20.0/24",
+    "requirements": [
+      {"name": "Laboratorio", "hosts": 90},
+      {"name": "Aulas", "hosts": 45},
+      {"name": "Administración", "hosts": 20},
+      {"name": "Sensores", "hosts": 8}
+    ],
+    "hints": [
+      "En VLSM se calcula primero la red más grande.",
+      "Necesitas, en orden, bloques /25, /26, /27 y /28.",
+      "Una solución comienza en .0, .128, .192 y .224; otras soluciones alineadas también sirven."
+    ]
+  },
+  {
+    "id": "D1-03",
+    "day": 1,
+    "guided": false,
+    "possible": false,
+    "reject_reason": "CAPACITY",
+    "client": "Festival Ciudadano",
+    "story": "Nos dieron un /24 y queremos conectar 300 terminales, además del gateway. Apruébelo rápido, por favor.",
+    "block": "10.44.8.0/24",
+    "requirements": [
+      {"name": "Zona única", "hosts": 300}
+    ],
+    "hints": [
+      "Antes de diseñar, compara la capacidad total con la solicitud.",
+      "Un /24 tiene 256 direcciones totales y 254 usables.",
+      "300 equipos y un gateway no caben: rechaza por capacidad insuficiente."
+    ]
+  }
+]
+

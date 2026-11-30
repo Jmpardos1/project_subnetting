@@ -1,0 +1,23 @@
+[
+  {
+    "id": "D3-01",
+    "day": 3,
+    "guided": true,
+    "possible": true,
+    "vlan_challenge": true,
+    "client": "Centro Creativo Prisma",
+    "story": "Ventas, Soporte e Invitados comparten switches, pero no deben compartir el mismo dominio de broadcast.",
+    "block": "172.16.40.0/24",
+    "requirements": [
+      {"name": "Ventas", "hosts": 50, "vlan": 10},
+      {"name": "Soporte", "hosts": 25, "vlan": 20},
+      {"name": "Invitados", "hosts": 60, "vlan": 30}
+    ],
+    "hints": [
+      "Cada VLAN necesita su propia subred y su propio gateway.",
+      "Ventas e Invitados requieren /26; Soporte requiere /27.",
+      "Configura VLAN 10, 20 y 30; permítelas en el trunk y agrega una subinterfaz por VLAN en el router."
+    ]
+  }
+]
+

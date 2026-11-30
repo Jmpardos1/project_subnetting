@@ -1,0 +1,15 @@
+{
+  "intro": [
+    "Bienvenido a la ventanilla. Aquí no memorizamos tablas: justificamos diseños.",
+    "Lee el expediente, calcula el espacio y después mueve el sello."
+  ],
+  "guided": [
+    "Este primer caso lo hacemos juntos.",
+    "Si algo no queda claro, pulsa cualquier botón [i]. La ayuda seguirá disponible todo el turno."
+  ],
+  "success": [
+    "Expediente resuelto. El diseño quedó consistente.",
+    "Buen trabajo: cada cifra tiene una razón."
+  ]
+}
+

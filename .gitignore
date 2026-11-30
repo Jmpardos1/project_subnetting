@@ -1,0 +1,7 @@
+.godot/
+.godot-user/
+.godot-qa/
+.tools/
+build/
+*.tmp
+

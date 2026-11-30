@@ -1,0 +1,22 @@
+[
+  {
+    "id": "D2-01",
+    "day": 2,
+    "guided": true,
+    "possible": true,
+    "client": "Mensajería Colibrí",
+    "story": "Tenemos dos sedes y un cable entre sus routers. Recuerde que ese cable también necesita su propia red.",
+    "block": "10.20.0.0/24",
+    "requirements": [
+      {"name": "Sede Norte", "hosts": 100},
+      {"name": "Sede Sur", "hosts": 50},
+      {"name": "Enlace R-Norte ↔ R-Sur", "hosts": 2, "gateway_required": false, "exact_prefix": 30, "p2p": true}
+    ],
+    "hints": [
+      "Reserva primero las LAN grandes y deja un bloque para el enlace.",
+      "Las LAN requieren /25 y /26. El enlace usa /30: red, dos extremos y broadcast.",
+      "Prueba 10.20.0.0/25, 10.20.0.128/26 y 10.20.0.192/30."
+    ]
+  }
+]
+

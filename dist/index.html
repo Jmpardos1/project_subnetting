@@ -1,137 +1,199 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b2b">
-  <meta name="description" content="Subnetting: Misión /24 — juego educativo para aprender direccionamiento IP tomando decisiones de diseño de red.">
-  <title>Subnetting: Misión /24</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="scanlines" aria-hidden="true"></div>
-  <header class="topbar">
-    <button class="brand" id="homeButton" aria-label="Volver al inicio">
-      <span class="brand-mark">/24</span>
-      <span><strong>SUBNETTING: MISIÓN /24</strong><small>Ventanilla de arquitectura IP</small></span>
-    </button>
-    <div class="status-strip" aria-label="Estado de la partida">
-      <span>DÍA <strong id="dayValue">1</strong></span>
-      <span>CASO <strong id="caseValue">1/5</strong></span>
-      <span>PUNTOS <strong id="scoreValue">1000</strong></span>
-    </div>
-    <button class="pixel-button secondary" id="manualButton">Manual [M]</button>
-  </header>
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Subnetting: Misión /24</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 
-  <main class="game-shell">
-    <section class="client-window panel" aria-labelledby="clientTitle">
-      <div class="panel-label">VENTANILLA 04</div>
-      <div class="client-portrait" id="clientPortrait" aria-hidden="true">
-        <div class="portrait-head"></div><div class="portrait-body"></div>
-      </div>
-      <p class="eyebrow" id="ticketCode">EXP. D1-01</p>
-      <h1 id="clientTitle">Cargando expediente…</h1>
-      <blockquote id="clientStory"></blockquote>
-      <div class="ticket-paper">
-        <span class="paper-pin" aria-hidden="true"></span>
-        <p class="ticket-heading">SOLICITUD DE SEGMENTACIÓN</p>
-        <div class="block-line"><span>Bloque asignado</span><strong id="parentBlock">—</strong></div>
-        <div id="requirementsList"></div>
-      </div>
-      <div class="hint-box" id="hintBox" hidden></div>
-      <button class="text-button" id="hintButton">Solicitar pista <span id="hintCount">0/3</span></button>
-    </section>
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
 
-    <section class="workspace panel" aria-labelledby="workspaceTitle">
-      <div class="panel-label">MESA DE DISEÑO</div>
-      <div class="workspace-header">
-        <div>
-          <p class="eyebrow">PROPUESTA DEL ANALISTA</p>
-          <h2 id="workspaceTitle">Distribuye el bloque</h2>
-        </div>
-        <div class="guided-badge" id="guidedBadge">CASO GUIADO</div>
-      </div>
+#canvas {
+	display: block;
+}
 
-      <div class="ruler-card">
-        <div class="ruler-head">
-          <span>REGLA DE DIRECCIONES</span>
-          <span id="rulerRange">—</span>
-        </div>
-        <div class="address-ruler" id="addressRuler" aria-label="Mapa visual del bloque"></div>
-        <div class="ruler-legend"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-      </div>
+#canvas:focus {
+	outline: none;
+}
 
-      <form id="designForm" novalidate>
-        <div class="subnet-grid grid-head" id="gridHead">
-          <span>Área / red</span><span>Dirección de red</span><span>Prefijo</span><span>Gateway</span>
-        </div>
-        <div id="subnetRows"></div>
-        <div class="vlan-board" id="vlanBoard" hidden>
-          <div class="mini-topology" aria-hidden="true">
-            <div class="device router">R1</div><div class="cable trunk"></div><div class="device switch">SW1</div><div class="cable trunk"></div><div class="device switch">SW2</div>
-          </div>
-          <label class="check-card"><input type="checkbox" id="trunkCheck"><span><strong>Trunk 802.1Q</strong> permite todas las VLAN solicitadas</span></label>
-          <label class="check-card"><input type="checkbox" id="l3Check"><span><strong>Router-on-a-stick</strong> tiene una subinterfaz por VLAN</span></label>
-        </div>
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
 
-        <fieldset class="decision-box">
-          <legend>DICTAMEN</legend>
-          <label class="stamp-option approve-option"><input type="radio" name="decision" value="approve" checked><span>APROBADO</span></label>
-          <label class="stamp-option reject-option"><input type="radio" name="decision" value="reject"><span>RECHAZADO</span></label>
-          <select id="rejectReason" aria-label="Motivo del rechazo" disabled>
-            <option value="">Selecciona el motivo…</option>
-            <option value="CAPACITY">El bloque no tiene capacidad suficiente</option>
-            <option value="NO_L3">Falta un dispositivo de capa 3</option>
-            <option value="INVALID_REQUEST">La solicitud contradice las reglas de direccionamiento</option>
-          </select>
-        </fieldset>
-        <button class="pixel-button primary submit-button" type="submit">ENTREGAR DICTAMEN</button>
-      </form>
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
 
-      <section class="feedback" id="feedback" aria-live="polite" hidden></section>
-    </section>
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
 
-    <aside class="side-desk panel" aria-labelledby="shiftTitle">
-      <div class="panel-label">TURNO ACTUAL</div>
-      <h2 id="shiftTitle">Plan de aprendizaje</h2>
-      <ol class="case-list" id="caseList"></ol>
-      <div class="supervisor-note">
-        <div class="supervisor-icon">S</div>
-        <div><strong>Supervisora Salcedo</strong><p id="supervisorText">Primero calcula el tamaño; después ubica cada red.</p></div>
-      </div>
-      <button class="pixel-button secondary full" id="resetButton">Reiniciar progreso</button>
-    </aside>
-  </main>
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
 
-  <dialog id="manualDialog" class="manual-dialog">
-    <div class="manual-shell">
-      <header><div><p class="eyebrow">DOCUMENTO INTERNO</p><h2>Manual de campo</h2></div><button class="close-button" id="closeManual" aria-label="Cerrar manual">×</button></header>
-      <nav class="manual-tabs" id="manualTabs" aria-label="Capítulos del manual"></nav>
-      <article id="manualContent"></article>
-    </div>
-  </dialog>
+#status-progress, #status-notice {
+	display: none;
+}
 
-  <dialog id="introDialog" class="intro-dialog">
-    <div class="intro-card">
-      <p class="eyebrow">DIRECCIÓN GENERAL DE REDES</p>
-      <div class="intro-logo">SUBNETTING<br><span>MISIÓN /24</span></div>
-      <p>Los clientes traen bloques de direcciones y necesidades reales. Tu trabajo es diseñar una propuesta válida, justificarla y sellar el expediente.</p>
-      <div class="learning-contract"><span>OBSERVA</span><i></i><span>CALCULA</span><i></i><span>DECIDE</span></div>
-      <button class="pixel-button primary" id="startButton">ABRIR VENTANILLA</button>
-      <small>El progreso se guarda únicamente en este navegador.</small>
-    </div>
-  </dialog>
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
 
-  <dialog id="successDialog" class="success-dialog">
-    <div class="success-card">
-      <div class="stamp-big">SUBNET OK</div>
-      <p class="eyebrow">EXPEDIENTE RESUELTO</p>
-      <h2 id="successTitle">¡Diseño aprobado!</h2>
-      <p id="successText"></p>
-      <button class="pixel-button primary" id="nextButton">SIGUIENTE EXPEDIENTE</button>
-    </div>
-  </dialog>
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-  <script type="module" src="app.js"></script>
-</body>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":63600,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occured');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				navigator.serviceWorker.getRegistration().then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			}).then(() => {
+				window.location.reload();
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
 </html>
+

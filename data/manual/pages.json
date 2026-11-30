@@ -1,0 +1,75 @@
+{
+  "solicitud": {
+    "title": "Solicitud del cliente",
+    "summary": "Aquí se indica el bloque padre y cuántos equipos necesita cada área.",
+    "body": "No empieces escribiendo IP al azar. Primero calcula el bloque mínimo de cada área. El gateway ocupa una IP usable adicional.",
+    "example": "60 equipos + 1 gateway = 61 IP usables. Un /26 ofrece 62."
+  },
+  "bloque": {
+    "title": "Bloque asignado",
+    "summary": "Es el límite del espacio que puedes repartir.",
+    "body": "Todas las subredes deben quedar completamente dentro del bloque padre. La dirección antes de la barra es la red y el número después es el prefijo.",
+    "example": "192.168.10.0/24 cubre desde 192.168.10.0 hasta 192.168.10.255."
+  },
+  "regla": {
+    "title": "Regla de direcciones",
+    "summary": "Muestra qué parte del bloque ocupa cada subred.",
+    "body": "Cada franja debe empezar en una posición alineada. Las franjas no pueden superponerse ni salir del borde.",
+    "example": "Un /26 mide 64 direcciones: empieza en .0, .64, .128 o .192 dentro de un /24."
+  },
+  "diseno": {
+    "title": "Mesa de diseño",
+    "summary": "Aquí escribes la red, el prefijo y el gateway de cada área.",
+    "body": "Dirección de red identifica el bloque. Prefijo define su tamaño. Gateway es la salida hacia otras redes y debe ser una dirección usable.",
+    "example": "Red 192.168.10.64/26 → gateway de la empresa: 192.168.10.65."
+  },
+  "direccion_red": {
+    "title": "Dirección de red",
+    "summary": "Es la primera dirección del bloque y no se asigna a un equipo.",
+    "body": "Debe coincidir con un salto válido para el prefijo elegido. Si escribes una IP intermedia, la red queda desalineada.",
+    "example": "192.168.10.32/26 es inválida; un /26 avanza en saltos de 64."
+  },
+  "prefijo": {
+    "title": "Prefijo",
+    "summary": "Controla el tamaño de la subred.",
+    "body": "Un número menor reserva más bits para hosts y crea un bloque más grande. Usa el bloque mínimo que alcance.",
+    "example": "/25 = 126 usables · /26 = 62 · /27 = 30 · /28 = 14 · /30 = 2."
+  },
+  "gateway": {
+    "title": "Gateway",
+    "summary": "Es la salida de la LAN hacia otras redes.",
+    "body": "No puede ser la dirección de red ni la de broadcast. En esta empresa se usa la primera IP usable; es una convención, no una ley universal.",
+    "example": "Para 10.0.0.64/26, el gateway es 10.0.0.65."
+  },
+  "dictamen": {
+    "title": "Dictamen",
+    "summary": "Aprueba un diseño realizable o rechaza una solicitud imposible.",
+    "body": "Rechazar también es una decisión técnica. Debes elegir el motivo real; una petición que no cabe no se arregla ocultando direcciones.",
+    "example": "300 equipos no caben en un /24, que ofrece 254 direcciones usables."
+  },
+  "fundamentos": {
+    "title": "Red y broadcast",
+    "summary": "La primera y la última dirección de una subred están reservadas.",
+    "body": "La red identifica el bloque. Broadcast llega a todos los hosts de ese bloque. Ninguna se asigna a un equipo.",
+    "example": "192.168.1.0/24: red .0, usables .1–.254, broadcast .255."
+  },
+  "dimensionamiento": {
+    "title": "Tamaños y alineación",
+    "summary": "El tamaño siempre es una potencia de dos.",
+    "body": "Calcula equipos + gateway y elige el bloque mínimo. En VLSM conviene ubicar primero las redes grandes.",
+    "example": "/25 = 128 totales; /26 = 64; /27 = 32; /28 = 16; /30 = 4."
+  },
+  "punto_a_punto": {
+    "title": "Enlace punto a punto",
+    "summary": "El cable entre routers también es una red.",
+    "body": "La regla de esta empresa usa /30: red, dos IP usables para los extremos y broadcast. Direccionar no reemplaza el enrutamiento.",
+    "example": "10.0.0.0/30 → extremos .1 y .2; broadcast .3."
+  },
+  "vlans": {
+    "title": "VLAN y subred",
+    "summary": "Cada VLAN forma un dominio de broadcast y usa su propia subred.",
+    "body": "VLAN y subnetting no son alternativas. Un trunk transporta varias VLAN; comunicarlas requiere capa 3.",
+    "example": "VLAN 10 → una subred; VLAN 20 → otra subred; el router comunica ambas."
+  }
+}
+
