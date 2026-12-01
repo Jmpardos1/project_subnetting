@@ -4,5 +4,6 @@
 .tools/
 build/
 dist/*.import
+tmp/
 *.tmp
 

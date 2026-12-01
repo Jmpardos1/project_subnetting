@@ -52,6 +52,8 @@ var calculator_hosts: LineEdit
 var calculator_network: LineEdit
 var calculator_gateway: CheckBox
 var calculator_output: Label
+var sound: SoundBoard
+var sound_button: Button
 var result_dim: ColorRect
 var result_panel: PanelContainer
 var result_title: Label
@@ -69,6 +71,19 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_manual"):
 		_show_info("fundamentos")
+	elif event.is_action_pressed("open_project"):
+		_toggle_project_window()
+	elif event.is_action_pressed("open_calculator"):
+		_toggle_calculator_window()
+	elif event.is_action_pressed("toggle_sound"):
+		_toggle_sound()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F11:
+		_toggle_fullscreen()
+	elif event.is_action_pressed("ui_cancel"):
+		if is_instance_valid(project_window):
+			project_window.hide()
+		if is_instance_valid(calculator_window):
+			calculator_window.hide()
 
 func _load_content() -> void:
 	for path in ["res://data/tickets/day1.json", "res://data/tickets/day2.json", "res://data/tickets/day3.json"]:
@@ -122,6 +137,8 @@ func _build_interface() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	sound = SoundBoard.new()
+	add_child(sound)
 
 	_build_top_bar()
 	_build_client_panel()
@@ -135,6 +152,7 @@ func _build_interface() -> void:
 	add_child(tutorial)
 	briefing = CaseBriefing.new()
 	briefing.finished.connect(_briefing_finished)
+	briefing.advanced.connect(sound.play_click)
 	add_child(briefing)
 	_build_result_overlay()
 
@@ -193,6 +211,12 @@ func _build_top_bar() -> void:
 	manual_button.pressed.connect(_show_info.bind("fundamentos"))
 	row.add_child(manual_button)
 	section_targets["ayuda"] = manual_button
+	sound_button = Button.new()
+	sound_button.text = "SFX"
+	sound_button.tooltip_text = "Activar o silenciar efectos [S]"
+	sound_button.custom_minimum_size = Vector2(32, 0)
+	sound_button.pressed.connect(_toggle_sound)
+	row.add_child(sound_button)
 
 func _build_client_panel() -> void:
 	var panel := PanelContainer.new()
@@ -397,6 +421,8 @@ func _build_office_tools() -> void:
 	add_child(calculator_window)
 	var intro := _office_label("Introduce una necesidad. La calculadora explica el resultado; no resuelve el expediente por ti.", 8)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intro.custom_minimum_size = Vector2(260, 30)
 	calculator_window.body.add_child(intro)
 	var hosts_row := HBoxContainer.new()
 	hosts_row.add_child(_office_label("EQUIPOS", 9))
@@ -421,24 +447,42 @@ func _build_office_tools() -> void:
 	calculator_window.body.add_child(calculate)
 	calculator_output = _office_label("RESULTADO: esperando datos.", 8)
 	calculator_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	calculator_output.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	calculator_output.custom_minimum_size = Vector2(260, 70)
 	calculator_output.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	calculator_window.body.add_child(calculator_output)
 
 func _toggle_project_window() -> void:
-	project_window.visible = not project_window.visible
 	if project_window.visible:
-		project_window.move_to_front()
+		project_window.hide()
+	else:
+		project_window.show_animated()
+		sound.play_paper()
 
 func _toggle_calculator_window() -> void:
-	calculator_window.visible = not calculator_window.visible
 	if calculator_window.visible:
-		calculator_window.move_to_front()
+		calculator_window.hide()
+	else:
+		calculator_window.show_animated()
+		sound.play_click()
+
+func _toggle_sound() -> void:
+	sound.enabled = not sound.enabled
+	sound_button.text = "SFX" if sound.enabled else "MUDO"
+	sound_button.tooltip_text = "Activar o silenciar efectos [S]" if not sound.enabled else "Silenciar efectos [S]"
+	if sound.enabled:
+		sound.play_click()
+
+func _toggle_fullscreen() -> void:
+	var mode := DisplayServer.window_get_mode()
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _refresh_project_window() -> void:
 	_clear_children(project_content)
 	var identity := _office_label("EXPEDIENTE %s  /  %s" % [ticket.get("id", ""), ticket.get("client", "")], 12)
 	identity.add_theme_color_override("font_color", Color("#7f2830"))
 	project_content.add_child(identity)
+	project_content.add_child(_office_label("NIVEL: %s" % ticket.get("difficulty", "CASO DE RED"), 8))
 	var story := _office_label(str(ticket.get("story", "")), 8)
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	project_content.add_child(story)
@@ -456,6 +500,7 @@ func _refresh_project_window() -> void:
 	project_content.add_child(rules)
 
 func _calculate_subnet() -> void:
+	sound.play_click()
 	if not calculator_hosts.text.strip_edges().is_valid_int() or int(calculator_hosts.text) < 1:
 		calculator_output.text = "Escribe una cantidad de equipos mayor que cero."
 		return
@@ -659,6 +704,7 @@ func _on_subnet_dropped(subnet_name: String, network: String, prefix: int, gatew
 	var gateway_field: LineEdit = controls.gateway
 	if gateway_field != null:
 		gateway_field.text = gateway
+	sound.play_drop()
 	_update_ruler()
 	var tween := create_tween()
 	tween.tween_property(network_field, "modulate", PHOSPHOR, 0.08)
@@ -666,6 +712,7 @@ func _on_subnet_dropped(subnet_name: String, network: String, prefix: int, gatew
 
 func _play_briefing() -> void:
 	if is_instance_valid(briefing):
+		sound.play_paper()
 		briefing.play(ticket)
 
 func _briefing_finished() -> void:
@@ -684,6 +731,7 @@ func _show_hint() -> void:
 	if GameState.hints_used >= hints.size():
 		return
 	GameState.hints_used += 1
+	sound.play_paper()
 	GameState.score = maxi(0, GameState.score - 5)
 	hint_label.text = "PISTA %d · %s" % [GameState.hints_used, hints[GameState.hints_used - 1]]
 	hint_label.show()
@@ -749,6 +797,7 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 	summary_label.add_theme_color_override("font_color", PHOSPHOR if success else TEXT)
 	result_body.add_child(summary_label)
 	if success:
+		sound.play_stamp()
 		var stamp := Label.new()
 		stamp.text = "[ SUBNET OK ]"
 		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -757,8 +806,15 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 		stamp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		result_body.add_child(stamp)
+		stamp.pivot_offset = stamp.size * 0.5
+		stamp.scale = Vector2(1.4, 1.4)
+		stamp.modulate = Color(1, 1, 1, 0)
+		var stamp_tween := create_tween().set_parallel(true)
+		stamp_tween.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		stamp_tween.tween_property(stamp, "modulate", Color.WHITE, 0.12)
 		result_action.text = "SIGUIENTE EXPEDIENTE" if GameState.current_ticket < tickets.size() - 1 else "VER RESULTADO FINAL"
 	else:
+		sound.play_error()
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var list := VBoxContainer.new()
@@ -776,6 +832,12 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 		result_action.text = "VOLVER A CORREGIR"
 	result_dim.show()
 	result_panel.show()
+	result_panel.pivot_offset = result_panel.size * 0.5
+	result_panel.scale = Vector2(0.96, 0.96)
+	result_panel.modulate = Color(1, 1, 1, 0)
+	var panel_tween := create_tween().set_parallel(true)
+	panel_tween.tween_property(result_panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	panel_tween.tween_property(result_panel, "modulate", Color.WHITE, 0.12)
 
 func _result_action_pressed() -> void:
 	result_dim.hide()
@@ -792,9 +854,11 @@ func _start_tutorial() -> void:
 
 func _tutorial_completed() -> void:
 	GameState.tutorial_complete = true
+	sound.play_success()
 	SaveSystem.save_game()
 
 func _show_info(key: String) -> void:
+	sound.play_paper()
 	var page: Dictionary = manual_pages.get(key, manual_pages.get("fundamentos", {}))
 	info_dialog.show_page(page)
 

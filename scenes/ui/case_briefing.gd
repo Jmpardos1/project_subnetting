@@ -2,6 +2,7 @@ class_name CaseBriefing
 extends Control
 
 signal finished
+signal advanced
 
 var character: ItCharacter
 var speaker_label: Label
@@ -28,7 +29,7 @@ func play(ticket: Dictionary) -> void:
 	character.configure(str(ticket.get("id", contact)))
 	speaker_label.text = contact
 	role_label.text = role
-	case_label.text = "NUEVO PROYECTO · %s" % str(ticket.get("id", ""))
+	case_label.text = "NUEVO PROYECTO · %s   /   %s" % [str(ticket.get("id", "")), str(ticket.get("difficulty", "CASO DE RED"))]
 	dialogue_pages = []
 	dialogue_pages.append(str(ticket.get("briefing", ticket.get("story", "Tenemos un proyecto de red."))))
 	dialogue_pages.append("El bloque disponible es %s. Revisa la carpeta del proyecto para ver equipos, áreas y reglas antes de diseñar." % str(ticket.get("block", "")))
@@ -125,6 +126,7 @@ func _show_page() -> void:
 	continue_button.text = "MOSTRAR TEXTO"
 
 func _advance() -> void:
+	advanced.emit()
 	if revealing:
 		dialogue_label.visible_characters = -1
 		revealing = false

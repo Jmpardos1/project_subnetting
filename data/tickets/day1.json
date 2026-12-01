@@ -2,6 +2,7 @@
   {
     "id": "D1-01",
     "day": 1,
+    "difficulty": "INTRODUCTORIO · FLSM",
     "guided": true,
     "possible": true,
     "it_contact": "Mara Vélez",
@@ -25,6 +26,7 @@
   {
     "id": "D1-02",
     "day": 1,
+    "difficulty": "INTERMEDIO · VLSM",
     "guided": false,
     "possible": true,
     "it_contact": "Tomás Rincón",
@@ -48,6 +50,7 @@
   {
     "id": "D1-03",
     "day": 1,
+    "difficulty": "ANÁLISIS · CAPACIDAD",
     "guided": false,
     "possible": false,
     "it_contact": "Nadia Torres",

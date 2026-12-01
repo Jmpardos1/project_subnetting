@@ -39,6 +39,41 @@ func test_tutorial_cubre_teoria_y_herramientas() -> String:
 			return "El tutorial no explica la sección %s" % expected
 	return ""
 
+func test_campana_completa_tiene_respuesta_valida() -> String:
+	var case_count := 0
+	for path in ["res://data/tickets/day1.json", "res://data/tickets/day2.json", "res://data/tickets/day3.json"]:
+		var tickets = _read_json(path)
+		for ticket in tickets:
+			case_count += 1
+			var solution := SubnetSolver.solve(ticket)
+			var answer := {"subnets": [], "trunk_ready": true, "l3_ready": true}
+			if ticket.get("possible", true):
+				if not solution.get("possible", false):
+					return "%s está marcado posible pero no tiene solución" % ticket.id
+				answer.decision = "approve"
+				answer.subnets = solution.subnets
+			else:
+				answer.decision = "reject"
+				answer.reject_reason = ticket.get("reject_reason", "CAPACITY")
+			var errors := SubnetValidator.validate(ticket, answer)
+			if not errors.is_empty():
+				return "%s no puede completarse: %s" % [ticket.id, str(errors)]
+	if case_count != 5:
+		return "La campaña debe contener exactamente cinco expedientes"
+	return ""
+
+func test_sonidos_procedurales_se_generan_sin_assets() -> String:
+	var board := SoundBoard.new()
+	board._ready()
+	board.play_success()
+	if board.player.stream == null or not board.player.stream is AudioStreamWAV:
+		return "El tablero de sonido no generó AudioStreamWAV"
+	if board.player.stream.data.is_empty():
+		return "El efecto procedural no contiene muestras"
+	board.player.free()
+	board.free()
+	return ""
+
 func _read_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:

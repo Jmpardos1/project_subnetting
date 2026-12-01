@@ -40,4 +40,16 @@ open_manual={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":77)]
 }
+open_project={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
+open_calculator={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":75)]
+}
+toggle_sound={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
 

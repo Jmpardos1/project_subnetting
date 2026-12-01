@@ -29,7 +29,7 @@ func start(value: Array, target_map: Dictionary) -> void:
 
 func _build() -> void:
 	card = PanelContainer.new()
-	card.size = Vector2(352, 114)
+	card.size = Vector2(360, 136)
 	card.add_theme_stylebox_override("panel", _box(Color("#0b1a11"), Color("#66f099"), 2))
 	add_child(card)
 
@@ -88,11 +88,11 @@ func _refresh() -> void:
 	if is_instance_valid(target):
 		target_center = target.get_global_rect().get_center()
 	if target_center.x < 230.0:
-		card.position = Vector2(276, 30)
+		card.position = Vector2(272, 24)
 	elif target_center.x > 410.0:
-		card.position = Vector2(16, 232 if target_center.y < 180.0 else 14)
+		card.position = Vector2(16, 216 if target_center.y < 180.0 else 14)
 	else:
-		card.position = Vector2(144, 232 if target_center.y < 180.0 else 14)
+		card.position = Vector2(140, 216 if target_center.y < 180.0 else 14)
 	queue_redraw()
 
 func _draw() -> void:

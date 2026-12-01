@@ -29,12 +29,21 @@ func _run() -> void:
 	await get_tree().process_frame
 	_check(main.tutorial.visible, "El tutorial no comenzó después de la cinemática")
 	_check(main.tutorial.steps.size() >= 10, "El tutorial no explica el caso paso a paso")
+	for index in range(main.tutorial.steps.size()):
+		main.tutorial.step_index = index
+		main.tutorial._refresh()
+		var tutorial_rect: Rect2 = main.tutorial.card.get_global_rect()
+		_check(tutorial_rect.position.x >= 0 and tutorial_rect.position.y >= 0 and tutorial_rect.end.x <= 640 and tutorial_rect.end.y <= 360, "El paso %d del tutorial sale de la pantalla" % (index + 1))
 	main.tutorial.hide()
 
 	main._toggle_project_window()
 	_check(main.project_window.visible, "La carpeta del proyecto no se pudo abrir")
+	_check(main.project_window.get_global_rect().end.x <= 640 and main.project_window.get_global_rect().end.y <= 360, "La carpeta sale del área de juego")
 	main._toggle_project_window()
 	main._toggle_calculator_window()
+	var calculator_rect: Rect2 = main.calculator_window.get_global_rect()
+	_check(calculator_rect.end.x <= 640 and calculator_rect.end.y <= 360, "La calculadora sale del área de juego: %s" % calculator_rect)
+	_check(main.sound_button.get_global_rect().end.x <= 640, "La barra superior se desborda")
 	main.calculator_hosts.text = "60"
 	main.calculator_network.text = "192.168.10.0"
 	main._calculate_subnet()
@@ -49,8 +58,12 @@ func _run() -> void:
 	_check(main.result_success, "La mesa no aceptó el diseño construido con las fichas")
 	_check(main.result_panel.visible, "La revisión no mostró el resultado")
 
-	main.queue_free()
+	main.sound.player.stop()
+	main.sound.player.stream = null
+	await get_tree().process_frame
+	main.free()
 	SaveSystem.clear_save()
+	await get_tree().process_frame
 	await get_tree().process_frame
 	_finish()
 

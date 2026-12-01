@@ -18,6 +18,8 @@ func setup(title: String, window_size: Vector2) -> void:
 	style.set_border_width_all(2)
 	add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 6)
 	add_child(column)
 	var header := HBoxContainer.new()
@@ -45,12 +47,14 @@ func setup(title: String, window_size: Vector2) -> void:
 	rule.add_theme_color_override("separator", Color("#676b54"))
 	column.add_child(rule)
 	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_bottom", 10)
 	column.add_child(margin)
 	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)
 	margin.add_child(body)
 
@@ -65,4 +69,14 @@ func _header_input(event: InputEvent) -> void:
 func _close() -> void:
 	hide()
 	closed.emit()
+
+func show_animated() -> void:
+	show()
+	move_to_front()
+	pivot_offset = size * 0.5
+	modulate = Color(1, 1, 1, 0)
+	scale = Vector2(0.94, 0.94)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate", Color.WHITE, 0.16)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
