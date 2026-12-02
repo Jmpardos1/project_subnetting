@@ -75,13 +75,13 @@ def build_column_left():
         Spacer(1, 3),
         p("LA SOLUCIÓN", section),
         p(
-            "El estudiante trabaja como analista de TI. En cada expediente, un personaje presenta una necesidad empresarial. El jugador consulta la carpeta del proyecto y una calculadora, arrastra bloques sobre una regla visual, completa la propuesta y emite un dictamen de <b>Aprobado</b> o <b>Rechazado</b>."
+            "El estudiante trabaja como analista de TI. Cada misión inicia con una entrevista animada: cliente y analista levantan contexto, capacidad y restricciones. Después, el jugador consulta la carpeta y la calculadora, distribuye subredes y emite un dictamen de <b>Aprobado</b> o <b>Rechazado</b>."
         ),
         p(
             "El primer caso enseña desde cero IPv4, prefijo, capacidad, red, gateway y broadcast. Los botones [i], el manual, la calculadora y las pistas siguen disponibles después del tutorial. El revisor acepta cualquier solución válida y explica la causa de cada error."
         ),
         p(
-            "La campaña progresa por FLSM, VLSM, una solicitud imposible, un enlace /30 y segmentación por VLAN con capa 3."
+            "La campaña contiene una misión tutorial y cuatro misiones: FLSM, VLSM, capacidad, enlace /30 y VLAN con capa 3."
         ),
     ]
 
@@ -141,7 +141,7 @@ def draw_page(canvas, doc):
     canvas.setFont(BOLD, 9)
     canvas.drawString(20 * mm, 103 * mm, "FLUJO DE APRENDIZAJE")
     steps = [
-        ("1", "RECIBE", "Un personaje entrega el proyecto"),
+        ("1", "ENTREVISTA", "Cliente y analista levantan requisitos"),
         ("2", "CALCULA", "Comprende tamaño y rango"),
         ("3", "DISEÑA", "Distribuye el bloque visualmente"),
         ("4", "JUSTIFICA", "Aprueba, rechaza y corrige"),
@@ -166,7 +166,7 @@ def draw_page(canvas, doc):
     canvas.setStrokeColor(colors.HexColor("#A8AD96"))
     canvas.setLineWidth(0.6)
     canvas.line(20 * mm, 58 * mm, width - 20 * mm, 58 * mm)
-    metrics = [("5", "EXPEDIENTES"), ("11", "PASOS GUIADOS"), ("19", "PRUEBAS"), ("0", "CUENTAS")]
+    metrics = [("4+1", "MISIONES"), ("11", "PASOS GUIADOS"), ("19", "PRUEBAS"), ("0", "CUENTAS")]
     metric_width = (width - 40 * mm) / 4
     for index, (value, label) in enumerate(metrics):
         center = 20 * mm + metric_width * (index + 0.5)
@@ -180,7 +180,7 @@ def draw_page(canvas, doc):
     canvas.rect(0, 0, width, 11 * mm, stroke=0, fill=1)
     canvas.setFillColor(PHOSPHOR)
     canvas.setFont(BOLD, 7)
-    canvas.drawString(17 * mm, 4.3 * mm, "ENTREGA LISTA  •  5 EXPEDIENTES  •  TUTORIAL GUIADO  •  ACCESO WEB SIN CUENTA")
+    canvas.drawString(17 * mm, 4.3 * mm, "ENTREGA LISTA  •  TUTORIAL + 4 MISIONES  •  CINEMÁTICAS  •  ACCESO SIN CUENTA")
     canvas.restoreState()
 
 

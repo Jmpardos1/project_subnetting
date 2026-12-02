@@ -17,6 +17,7 @@ func test_fichas_encajan_en_fronteras_validas() -> String:
 	return ""
 
 func test_todos_los_casos_tienen_cinematica() -> String:
+	var expected_mission := 0
 	for path in ["res://data/tickets/day1.json", "res://data/tickets/day2.json", "res://data/tickets/day3.json"]:
 		var tickets = _read_json(path)
 		if typeof(tickets) != TYPE_ARRAY:
@@ -25,6 +26,20 @@ func test_todos_los_casos_tienen_cinematica() -> String:
 			for field in ["it_contact", "it_role", "briefing"]:
 				if str(ticket.get(field, "")).strip_edges().is_empty():
 					return "%s no tiene %s" % [ticket.get("id", "sin id"), field]
+			if int(ticket.get("mission_number", -1)) != expected_mission:
+				return "%s no corresponde a la misión %d" % [ticket.id, expected_mission]
+			if str(ticket.get("mission_title", "")).strip_edges().is_empty():
+				return "%s no tiene título de misión" % ticket.id
+			var pages: Array = ticket.get("cinematic_pages", [])
+			if pages.size() < 4:
+				return "%s necesita al menos cuatro momentos de levantamiento" % ticket.id
+			for page in pages:
+				for page_field in ["speaker", "role", "stage", "text"]:
+					if str(page.get(page_field, "")).strip_edges().is_empty():
+						return "%s tiene una página de cinemática sin %s" % [ticket.id, page_field]
+			expected_mission += 1
+	if expected_mission != 5:
+		return "La campaña debe ser tutorial más cuatro misiones"
 	return ""
 
 func test_tutorial_cubre_teoria_y_herramientas() -> String:

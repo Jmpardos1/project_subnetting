@@ -4,6 +4,16 @@ Juego educativo desarrollado en **Godot 4.3 y GDScript** para practicar direccio
 
 La experiencia usa una oficina burocrática inspirada en juegos de inspección: un personaje de TI presenta cada proyecto, el estudiante consulta documentos, calcula y distribuye subredes, emite un dictamen y corrige citaciones explicadas. Cada parte de la mesa conserva ayuda después del tutorial.
 
+## Campaña
+
+- **Misión tutorial — Apertura Alborada:** FLSM desde cero y cuatro redes `/26`.
+- **Misión 1 — Horizonte VLSM:** tamaños distintos dentro de un `/24`.
+- **Misión 2 — Límite de capacidad:** justificar el rechazo de 300 terminales.
+- **Misión 3 — Puente Colibrí:** dos LAN y un enlace punto a punto `/30`.
+- **Misión 4 — Segmentación Prisma:** VLAN, trunk y comunicación de capa 3.
+
+Cada misión comienza con una cinemática de levantamiento de requerimientos. Cliente y analista alternan intervenciones para registrar contexto, capacidad, restricciones y confirmación técnica antes de abrir el expediente.
+
 ## Ejecutar
 
 Con Godot 4.3 o superior instalado:

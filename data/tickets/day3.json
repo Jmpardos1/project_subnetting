@@ -2,12 +2,21 @@
   {
     "id": "D3-01",
     "day": 3,
+    "mission_number": 4,
+    "mission_title": "SEGMENTACIÓN PRISMA",
     "difficulty": "AVANZADO · VLAN Y CAPA 3",
     "guided": true,
     "possible": true,
     "it_contact": "Lucía Sanz",
     "it_role": "Especialista TI · Centro Creativo Prisma",
     "briefing": "Todos comparten los mismos switches, pero Ventas, Soporte e Invitados no deben compartir broadcasts. Necesitamos VLANs con su propia subred y salida de capa 3.",
+    "cinematic_pages": [
+      {"speaker": "Lucía Sanz", "role": "Especialista TI · Centro Creativo Prisma", "stage": "RIESGO", "text": "Ventas, Soporte e Invitados comparten switches y hoy todos reciben broadcasts del mismo segmento. Necesitamos aislarlos sin comprar otra infraestructura."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "PREGUNTA", "text": "Confírmame las VLAN, el número de equipos y cómo se comunicarán las áreas cuando necesiten cruzar de una VLAN a otra."},
+      {"speaker": "Lucía Sanz", "role": "Especialista TI · Centro Creativo Prisma", "stage": "REQUISITOS", "text": "Usaremos VLAN 10 para Ventas con 50 equipos, VLAN 20 para Soporte con 25 y VLAN 30 para Invitados con 60. El bloque es 172.16.40.0/24."},
+      {"speaker": "Lucía Sanz", "role": "Especialista TI · Centro Creativo Prisma", "stage": "CONECTIVIDAD", "text": "El enlace entre switch y router será trunk. El router tendrá una subinterfaz y gateway por VLAN para proporcionar comunicación de capa 3."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "CONFIRMACIÓN", "text": "Queda levantado: una subred por VLAN, trunk habilitado y salida de capa 3. Validaré direccionamiento y correspondencia VLAN-subred."}
+    ],
     "vlan_challenge": true,
     "client": "Centro Creativo Prisma",
     "story": "Ventas, Soporte e Invitados comparten switches, pero no deben compartir el mismo dominio de broadcast.",

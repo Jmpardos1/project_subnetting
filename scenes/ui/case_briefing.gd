@@ -9,8 +9,9 @@ var speaker_label: Label
 var role_label: Label
 var dialogue_label: Label
 var case_label: Label
+var step_label: Label
 var continue_button: Button
-var dialogue_pages: Array[String] = []
+var dialogue_pages: Array[Dictionary] = []
 var page_index := 0
 var full_text := ""
 var reveal_count := 0.0
@@ -26,17 +27,18 @@ func _ready() -> void:
 func play(ticket: Dictionary) -> void:
 	var contact := str(ticket.get("it_contact", "Responsable de TI"))
 	var role := str(ticket.get("it_role", "Tecnología · %s" % ticket.get("client", "Empresa")))
-	character.configure(str(ticket.get("id", contact)))
-	speaker_label.text = contact
-	role_label.text = role
-	case_label.text = "NUEVO PROYECTO · %s   /   %s" % [str(ticket.get("id", "")), str(ticket.get("difficulty", "CASO DE RED"))]
+	var mission_number := int(ticket.get("mission_number", 0))
+	var mission_badge := "MISIÓN TUTORIAL" if mission_number == 0 else "MISIÓN %d/4" % mission_number
+	case_label.text = "%s · %s   /   %s" % [mission_badge, str(ticket.get("mission_title", ticket.get("id", ""))), str(ticket.get("difficulty", "CASO DE RED"))]
 	dialogue_pages = []
-	dialogue_pages.append(str(ticket.get("briefing", ticket.get("story", "Tenemos un proyecto de red."))))
-	dialogue_pages.append("El bloque disponible es %s. Revisa la carpeta del proyecto para ver equipos, áreas y reglas antes de diseñar." % str(ticket.get("block", "")))
-	if ticket.get("possible", true):
-		dialogue_pages.append("Necesitamos una propuesta justificable. Puedes usar la calculadora, el manual y los bloques de la bandeja.")
-	else:
-		dialogue_pages.append("No asumas que todo pedido es realizable. Si los números no caben, espero un rechazo con el motivo técnico correcto.")
+	var configured_pages: Array = ticket.get("cinematic_pages", [])
+	for page in configured_pages:
+		if typeof(page) == TYPE_DICTIONARY:
+			dialogue_pages.append(page)
+	if dialogue_pages.is_empty():
+		dialogue_pages.append({"speaker": contact, "role": role, "stage": "NECESIDAD", "text": str(ticket.get("briefing", ticket.get("story", "Tenemos un proyecto de red.")))})
+		dialogue_pages.append({"speaker": contact, "role": role, "stage": "RESTRICCIONES", "text": "El bloque disponible es %s. Revisa la carpeta del proyecto antes de diseñar." % str(ticket.get("block", ""))})
+		dialogue_pages.append({"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "CONFIRMACIÓN", "text": "Entendido. Documentaré requisitos, validaré capacidad y entregaré un dictamen justificable."})
 	page_index = 0
 	show()
 	modulate = Color(1, 1, 1, 0)
@@ -102,6 +104,10 @@ func _build() -> void:
 	role_label.add_theme_color_override("font_color", Color("#7d9886"))
 	role_label.add_theme_font_size_override("font_size", 9)
 	column.add_child(role_label)
+	step_label = Label.new()
+	step_label.add_theme_color_override("font_color", Color("#d6a84b"))
+	step_label.add_theme_font_size_override("font_size", 8)
+	column.add_child(step_label)
 	var separator := HSeparator.new()
 	separator.add_theme_color_override("separator", Color("#28583a"))
 	column.add_child(separator)
@@ -118,7 +124,18 @@ func _build() -> void:
 	column.add_child(continue_button)
 
 func _show_page() -> void:
-	full_text = dialogue_pages[page_index]
+	var page: Dictionary = dialogue_pages[page_index]
+	var speaker := str(page.get("speaker", "Responsable de TI"))
+	speaker_label.text = speaker
+	role_label.text = str(page.get("role", "Levantamiento de requerimientos"))
+	step_label.text = "ENTREVISTA %d/%d · %s" % [page_index + 1, dialogue_pages.size(), str(page.get("stage", "REQUISITOS"))]
+	character.configure("%s-%d" % [speaker, page_index])
+	character.position = Vector2(20, 70)
+	character.modulate = Color(1, 1, 1, 0)
+	var portrait_tween := create_tween().set_parallel(true)
+	portrait_tween.tween_property(character, "position", Vector2(34, 70), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	portrait_tween.tween_property(character, "modulate", Color.WHITE, 0.14)
+	full_text = str(page.get("text", ""))
 	dialogue_label.text = full_text
 	dialogue_label.visible_characters = 0
 	reveal_count = 0.0

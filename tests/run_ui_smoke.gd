@@ -20,7 +20,8 @@ func _run() -> void:
 
 	_check(main.ticket.get("id", "") == "D1-01", "El tutorial no comenzó en el primer expediente")
 	_check(main.briefing.visible, "La cinemática del caso no apareció")
-	_check(main.briefing.dialogue_pages.size() == 3, "La cinemática no contiene el encargo completo")
+	_check(main.briefing.dialogue_pages.size() >= 4, "La cinemática no contiene un levantamiento completo")
+	_check(main.briefing.dialogue_pages[0].has("speaker") and main.briefing.dialogue_pages[0].has("stage"), "La cinemática no identifica interlocutor y etapa")
 	_check(main.project_content.get_child_count() >= 8, "La carpeta no contiene las especificaciones")
 	_check(main.token_tray.get_child_count() == 5, "La bandeja no creó una ficha por área")
 
@@ -57,6 +58,17 @@ func _run() -> void:
 	main._submit()
 	_check(main.result_success, "La mesa no aceptó el diseño construido con las fichas")
 	_check(main.result_panel.visible, "La revisión no mostró el resultado")
+
+	for mission in main.tickets:
+		main.briefing.play(mission)
+		_check(main.briefing.visible, "%s no abrió su cinemática" % mission.id)
+		_check(main.briefing.dialogue_pages.size() >= 4, "%s no tiene levantamiento completo" % mission.id)
+		for page_index in range(main.briefing.dialogue_pages.size()):
+			main.briefing.page_index = page_index
+			main.briefing._show_page()
+			_check(not main.briefing.speaker_label.text.is_empty(), "%s tiene una intervención sin personaje" % mission.id)
+			_check(main.briefing.step_label.text.contains("ENTREVISTA"), "%s no muestra el avance de entrevista" % mission.id)
+	main.briefing.hide()
 
 	main.sound.player.stop()
 	main.sound.player.stream = null

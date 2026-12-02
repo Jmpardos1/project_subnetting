@@ -2,12 +2,20 @@
   {
     "id": "D1-01",
     "day": 1,
+    "mission_number": 0,
+    "mission_title": "APERTURA ALBORADA",
     "difficulty": "INTRODUCTORIO · FLSM",
     "guided": true,
     "possible": true,
     "it_contact": "Mara Vélez",
     "it_role": "Coordinadora TI · Supermercado Alborada",
     "briefing": "Abriremos una sede nueva en dos días. Cajas, oficina, bodega y visitantes necesitan redes separadas, pero nos asignaron un solo /24.",
+    "cinematic_pages": [
+      {"speaker": "Mara Vélez", "role": "Coordinadora TI · Supermercado Alborada", "stage": "CONTEXTO", "text": "Gracias por recibirnos. Abriremos una sede nueva en dos días y necesito que la red quede lista antes de que lleguen las cajas y el personal."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "PREGUNTA", "text": "Antes de diseñar necesito levantar los requisitos: ¿qué áreas deben quedar separadas y cuántos dispositivos tendrá cada una?"},
+      {"speaker": "Mara Vélez", "role": "Coordinadora TI · Supermercado Alborada", "stage": "CAPACIDAD", "text": "Cajas, Oficina, Bodega y Visitas deben ser redes distintas. Cada área tendrá 60 equipos y su gateway. El proveedor solo nos asignó 192.168.10.0/24."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "CONFIRMACIÓN", "text": "Entendido: cuatro áreas iguales dentro de un /24, sin solapamientos y usando la primera IP disponible como gateway. Abriré el expediente y te explicaré cada paso."}
+    ],
     "client": "Supermercado Alborada",
     "story": "Abrimos cuatro zonas. Necesitamos el mismo espacio para cada una y queremos dejar todo bien ordenado.",
     "block": "192.168.10.0/24",
@@ -26,12 +34,20 @@
   {
     "id": "D1-02",
     "day": 1,
+    "mission_number": 1,
+    "mission_title": "HORIZONTE VLSM",
     "difficulty": "INTERMEDIO · VLSM",
     "guided": false,
     "possible": true,
     "it_contact": "Tomás Rincón",
     "it_role": "Administrador de red · Instituto Horizonte",
     "briefing": "El laboratorio consume la mayor parte de nuestras direcciones. Necesito una distribución VLSM eficiente para no quitarle espacio a las áreas pequeñas.",
+    "cinematic_pages": [
+      {"speaker": "Tomás Rincón", "role": "Administrador de red · Instituto Horizonte", "stage": "CONTEXTO", "text": "El instituto crecerá este semestre. Si repartimos el bloque en partes iguales, desperdiciaremos direcciones que necesitamos para futuras aulas."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "PREGUNTA", "text": "Necesito el inventario por área y el bloque entregado por el proveedor. ¿Todas las áreas requieren gateway?"},
+      {"speaker": "Tomás Rincón", "role": "Administrador de red · Instituto Horizonte", "stage": "REQUISITOS", "text": "Sí. En 192.168.20.0/24 necesitamos Laboratorio 90, Aulas 45, Administración 20 y Sensores 8, cada uno con gateway."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "CONFIRMACIÓN", "text": "Diseñaré con VLSM: calcularé cada tamaño y ubicaré primero las redes mayores para conservar el espacio restante."}
+    ],
     "client": "Instituto Horizonte",
     "story": "El laboratorio es grande, pero administración y los sensores necesitan mucho menos. No desperdicie el bloque.",
     "block": "192.168.20.0/24",
@@ -50,12 +66,20 @@
   {
     "id": "D1-03",
     "day": 1,
+    "mission_number": 2,
+    "mission_title": "LÍMITE DE CAPACIDAD",
     "difficulty": "ANÁLISIS · CAPACIDAD",
     "guided": false,
     "possible": false,
     "it_contact": "Nadia Torres",
     "it_role": "Soporte técnico · Festival Ciudadano",
     "briefing": "Producción insiste en conectar 300 terminales dentro del /24 que nos entregaron. Antes de prometerles algo, necesito que verifiques si el pedido es posible.",
+    "cinematic_pages": [
+      {"speaker": "Nadia Torres", "role": "Soporte técnico · Festival Ciudadano", "stage": "URGENCIA", "text": "Producción quiere aprobar hoy la conectividad del festival. Esperan 300 terminales y me piden confirmar que todo cabe en el bloque contratado."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "PREGUNTA", "text": "Antes de prometerlo necesito confirmar el bloque, la cantidad de gateways y si existe otro rango disponible."},
+      {"speaker": "Nadia Torres", "role": "Soporte técnico · Festival Ciudadano", "stage": "RESTRICCIONES", "text": "Solo tenemos 10.44.8.0/24. Es una única zona con 300 terminales y un gateway. No hay un segundo bloque por ahora."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "VALIDACIÓN", "text": "No aprobaré por presión. Compararé la capacidad usable con la solicitud y, si no cabe, emitiré un rechazo técnico justificable."}
+    ],
     "reject_reason": "CAPACITY",
     "client": "Festival Ciudadano",
     "story": "Nos dieron un /24 y queremos conectar 300 terminales, además del gateway. Apruébelo rápido, por favor.",

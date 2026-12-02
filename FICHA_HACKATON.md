@@ -12,7 +12,7 @@ El estudiante trabaja como analista de TI en una oficina de arquitectura IP. En 
 
 El primer caso funciona como tutorial para principiantes: explica IPv4, bloque padre, prefijo, capacidad, red, rango usable, gateway y broadcast. Los botones `[i]`, el manual, la calculadora y las pistas permanecen disponibles después del tutorial. El revisor acepta cualquier solución técnicamente válida y, ante un error, explica su causa y dirige al tema correspondiente.
 
-La campaña contiene cinco casos progresivos: FLSM, VLSM, una solicitud imposible, un enlace entre routers `/30` y segmentación por VLAN con comunicación de capa 3.
+La campaña contiene una misión tutorial y cuatro misiones progresivas: FLSM, VLSM, una solicitud imposible, un enlace entre routers `/30` y segmentación por VLAN con comunicación de capa 3. Cada misión inicia con una entrevista animada entre el cliente y el analista para levantar requisitos y restricciones.
 
 ## Resultado de aprendizaje
 

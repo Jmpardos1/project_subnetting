@@ -188,7 +188,7 @@ func _build_top_bar() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	day_label = _status_label("DÍA 1")
-	case_label = _status_label("CASO 1/5")
+	case_label = _status_label("TUTORIAL")
 	score_label = _status_label("PTS 1000")
 	row.add_child(day_label)
 	row.add_child(case_label)
@@ -479,9 +479,12 @@ func _toggle_fullscreen() -> void:
 
 func _refresh_project_window() -> void:
 	_clear_children(project_content)
-	var identity := _office_label("EXPEDIENTE %s  /  %s" % [ticket.get("id", ""), ticket.get("client", "")], 12)
+	var mission_number := int(ticket.get("mission_number", 0))
+	var mission_name := "TUTORIAL" if mission_number == 0 else "MISIÓN %d" % mission_number
+	var identity := _office_label("%s · %s" % [mission_name, ticket.get("mission_title", ticket.get("id", ""))], 12)
 	identity.add_theme_color_override("font_color", Color("#7f2830"))
 	project_content.add_child(identity)
+	project_content.add_child(_office_label("CLIENTE: %s" % ticket.get("client", ""), 8))
 	project_content.add_child(_office_label("NIVEL: %s" % ticket.get("difficulty", "CASO DE RED"), 8))
 	var story := _office_label(str(ticket.get("story", "")), 8)
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -563,9 +566,10 @@ func _load_ticket(index: int) -> void:
 	GameState.attempts = 0
 	ticket = tickets[index]
 	day_label.text = "DÍA %d" % int(ticket.get("day", 1))
-	case_label.text = "CASO %d/%d" % [index + 1, tickets.size()]
+	var mission_number := int(ticket.get("mission_number", index))
+	case_label.text = "TUTORIAL" if mission_number == 0 else "MISIÓN %d/4" % mission_number
 	score_label.text = "PTS %d" % GameState.score
-	ticket_code_label.text = "EXP. %s%s" % [ticket.id, " · GUIADO" if ticket.get("guided", false) else ""]
+	ticket_code_label.text = "%s · %s%s" % ["MISIÓN T" if mission_number == 0 else "MISIÓN %d" % mission_number, ticket.id, " · GUIADA" if ticket.get("guided", false) else ""]
 	client_label.text = str(ticket.client)
 	story_label.text = "“%s”" % str(ticket.story)
 	block_label.text = str(ticket.block)
@@ -812,7 +816,7 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 		var stamp_tween := create_tween().set_parallel(true)
 		stamp_tween.tween_property(stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		stamp_tween.tween_property(stamp, "modulate", Color.WHITE, 0.12)
-		result_action.text = "SIGUIENTE EXPEDIENTE" if GameState.current_ticket < tickets.size() - 1 else "VER RESULTADO FINAL"
+		result_action.text = "SIGUIENTE MISIÓN" if GameState.current_ticket < tickets.size() - 1 else "VER RESULTADO FINAL"
 	else:
 		sound.play_error()
 		var scroll := ScrollContainer.new()

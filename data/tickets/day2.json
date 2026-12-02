@@ -2,12 +2,20 @@
   {
     "id": "D2-01",
     "day": 2,
+    "mission_number": 3,
+    "mission_title": "PUENTE COLIBRÍ",
     "difficulty": "INTERMEDIO · ENLACE /30",
     "guided": true,
     "possible": true,
     "it_contact": "Esteban Gil",
     "it_role": "Jefe de infraestructura · Mensajería Colibrí",
     "briefing": "Conectaremos las sedes Norte y Sur. Cada LAN necesita espacio y el enlace físico entre routers también debe recibir su propia red.",
+    "cinematic_pages": [
+      {"speaker": "Esteban Gil", "role": "Jefe de infraestructura · Mensajería Colibrí", "stage": "CONTEXTO", "text": "Abrimos una sede al sur y debemos conectarla con la sede norte. Las LAN funcionarán por separado, pero sus routers tendrán un enlace directo."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "PREGUNTA", "text": "¿Cuántos equipos tendrá cada sede y cuántas direcciones necesita el enlace entre routers?"},
+      {"speaker": "Esteban Gil", "role": "Jefe de infraestructura · Mensajería Colibrí", "stage": "REQUISITOS", "text": "Dentro de 10.20.0.0/24, Norte necesita 100 equipos, Sur 50 y el enlace solo dos extremos. Para ese enlace exigimos una red /30."},
+      {"speaker": "TÚ · ANALISTA", "role": "Oficina de arquitectura IP", "stage": "CONFIRMACIÓN", "text": "Documentado: dos LAN con gateway y una tercera subred punto a punto con red, dos IP usables y broadcast."}
+    ],
     "client": "Mensajería Colibrí",
     "story": "Tenemos dos sedes y un cable entre sus routers. Recuerde que ese cable también necesita su propia red.",
     "block": "10.20.0.0/24",

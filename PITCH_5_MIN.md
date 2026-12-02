@@ -14,7 +14,7 @@
 
 ## 0:40–1:20 · La solución — Integrante 2
 
-> “Subnetting: Misión /24 convierte al estudiante en analista de TI. Cada personaje entrega un proyecto empresarial. La carpeta contiene las especificaciones y la calculadora explica prefijo, máscara, rango usable y broadcast. El estudiante construye una propuesta y debe defender si se aprueba o se rechaza.”
+> “Subnetting: Misión /24 convierte al estudiante en analista de TI. La campaña tiene una misión tutorial y cuatro misiones. Cada una comienza con una entrevista animada: cliente y analista levantan necesidades, capacidad y restricciones antes de abrir el expediente. La carpeta contiene las especificaciones y la calculadora explica prefijo, máscara, rango usable y broadcast.”
 
 **Acción:** terminar la cinemática, abrir y mover **CARPETA**, luego abrir **CALC.**.
 
