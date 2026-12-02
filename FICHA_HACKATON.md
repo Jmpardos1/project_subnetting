@@ -30,7 +30,7 @@ Después de jugar, el estudiante podrá:
 1. Abrir el enlace del juego en un navegador moderno. No requiere cuenta ni instalación.
 2. Escuchar el encargo del responsable de TI y revisar **CARPETA**.
 3. Usar **CALC.** para comprender el tamaño necesario.
-4. Arrastrar las fichas de la bandeja a la regla o escribir red, prefijo y gateway.
+4. Calcular y escribir red, prefijo, gateway y broadcast para cada subred. Las fichas sirven como apoyo visual, pero no completan respuestas.
 5. Elegir **APROBADO** o **RECHAZADO**, seleccionar el motivo cuando corresponda y pulsar **ENTREGAR**.
 6. Consultar las observaciones, botones `[i]`, manual o pistas; corregir y volver a entregar.
 

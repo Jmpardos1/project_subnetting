@@ -39,6 +39,7 @@ static func validate(ticket: Dictionary, answer: Dictionary) -> Array[Dictionary
 		if requirement.has("exact_prefix") and prefix != int(requirement.exact_prefix):
 			var code := "WASTEFUL_P2P" if requirement.get("p2p", false) else "WRONG_PREFIX"
 			errors.append(NetworkCitation.make(code, "%s debe usar /%d según la regla de diseño del expediente." % [requirement.name, requirement.exact_prefix], "punto_a_punto" if requirement.get("p2p", false) else "dimensionamiento", requirement.name))
+		_validate_broadcast(requirement, row, broadcast, errors)
 		if gateway_required:
 			_validate_gateway(requirement, row, network, broadcast, errors)
 		if requirement.has("vlan"):
@@ -81,4 +82,12 @@ static func _validate_gateway(requirement: Dictionary, row: Dictionary, network:
 		errors.append(NetworkCitation.make("GW_OUTSIDE_SUBNET", "El gateway de %s no pertenece a su propia subred." % requirement.name, "gateway", requirement.name))
 	elif NetworkRules.GATEWAY_FIRST_USABLE and gateway != network + 1:
 		errors.append(NetworkCitation.make("GW_NOT_FIRST", "La convención de la empresa exige %s como primera IP usable." % IpMath.ip_to_string(network + 1), "gateway", requirement.name))
+
+static func _validate_broadcast(requirement: Dictionary, row: Dictionary, expected: int, errors: Array[Dictionary]) -> void:
+	var parsed := IpMath.parse_ipv4(str(row.get("broadcast", "")))
+	if not parsed.ok:
+		errors.append(NetworkCitation.make("BAD_BROADCAST_FORMAT", "%s: calcula y escribe una dirección de broadcast IPv4 válida." % requirement.name, "broadcast", requirement.name))
+		return
+	if int(parsed.value) != expected:
+		errors.append(NetworkCitation.make("WRONG_BROADCAST", "%s: el broadcast no coincide con la última dirección de la subred /%d." % [requirement.name, int(row.get("prefix", -1))], "broadcast", requirement.name))
 

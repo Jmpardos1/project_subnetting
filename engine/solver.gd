@@ -41,6 +41,7 @@ static func solve(ticket: Dictionary) -> Dictionary:
 			"network": IpMath.ip_to_string(cursor),
 			"prefix": item.prefix,
 			"gateway": "" if not requirement.get("gateway_required", true) else IpMath.ip_to_string(cursor + 1),
+			"broadcast": IpMath.ip_to_string(IpMath.broadcast_of(cursor, item.prefix)),
 			"vlan": requirement.get("vlan", null),
 			"order": item.order
 		})

@@ -49,7 +49,7 @@ func test_tutorial_cubre_teoria_y_herramientas() -> String:
 	var targets := {}
 	for step in steps:
 		targets[str(step.get("target", ""))] = true
-	for expected in ["solicitud", "bloque", "proyecto", "calculadora", "bandeja", "regla", "gateway", "dictamen", "ayuda"]:
+	for expected in ["solicitud", "bloque", "proyecto", "calculadora", "bandeja", "regla", "gateway", "broadcast", "dictamen", "ayuda"]:
 		if not targets.has(expected):
 			return "El tutorial no explica la sección %s" % expected
 	return ""

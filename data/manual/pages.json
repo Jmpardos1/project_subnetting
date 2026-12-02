@@ -19,8 +19,8 @@
   },
   "diseno": {
     "title": "Mesa de diseño",
-    "summary": "Aquí escribes la red, el prefijo y el gateway de cada área.",
-    "body": "Dirección de red identifica el bloque. Prefijo define su tamaño. Gateway es la salida hacia otras redes y debe ser una dirección usable.",
+    "summary": "Aquí escribes la red, el prefijo, el gateway y el broadcast de cada área.",
+    "body": "Dirección de red identifica el bloque. Prefijo define su tamaño. Gateway es la salida y broadcast es la última IP reservada. Ningún dato se completa al ordenar fichas.",
     "example": "Red 192.168.10.64/26 → gateway de la empresa: 192.168.10.65."
   },
   "direccion_red": {
@@ -40,6 +40,12 @@
     "summary": "Es la salida de la LAN hacia otras redes.",
     "body": "No puede ser la dirección de red ni la de broadcast. En esta empresa se usa la primera IP usable; es una convención, no una ley universal.",
     "example": "Para 10.0.0.64/26, el gateway es 10.0.0.65."
+  },
+  "broadcast": {
+    "title": "Dirección de broadcast",
+    "summary": "Es la última dirección de la subred y no se asigna a un equipo.",
+    "body": "Calcula el tamaño desde el prefijo, súmalo a la dirección de red y resta uno. El broadcast debe pertenecer exactamente al bloque elegido.",
+    "example": "192.168.10.64/26 ocupa 64 direcciones: 64 + 64 - 1 = 127; broadcast 192.168.10.127."
   },
   "dictamen": {
     "title": "Dictamen",

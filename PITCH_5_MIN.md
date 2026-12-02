@@ -26,9 +26,9 @@
 
 ## 2:15–3:10 · Construcción visual — Integrante 4
 
-> “Cada ficha representa una subred ya dimensionada. Al arrastrarla, la regla la alinea en una frontera válida. Así el estudiante ve el espacio que ocupa, en lugar de manipular números sin significado.”
+> “Cada ficha muestra solamente el área y sus hosts. El estudiante debe calcular y escribir red, prefijo, gateway y broadcast. Después puede usar la regla como apoyo visual; arrastrar nunca completa la respuesta.”
 
-**Acción:** arrastrar las cuatro fichas `/26` a `.0`, `.64`, `.128` y `.192`; entregar como aprobado.
+**Acción:** escribir `/26`, redes `.0`, `.64`, `.128` y `.192`, sus gateways y broadcasts; usar una ficha para mostrar la escala visual y entregar como aprobado.
 
 ## 3:10–3:55 · El error también enseña — Integrante 1
 

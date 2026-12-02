@@ -29,6 +29,10 @@ func configure_ticket(ticket: Dictionary) -> void:
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	if typeof(data) != TYPE_DICTIONARY or data.get("kind", "") != "subnet_block" or not parent.get("ok", false):
 		return false
+	if IpMath.block_size(int(data.get("prefix", -1))) > int(parent.get("size", 0)):
+		drop_preview.clear()
+		queue_redraw()
+		return false
 	drop_preview = _placement_for(at_position, data)
 	queue_redraw()
 	return true

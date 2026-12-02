@@ -31,7 +31,7 @@
   },
   {
     "title": "Arrastra un bloque",
-    "body": "Cada ficha de la bandeja representa un área con el tamaño mínimo correcto. Arrástrala sobre la regla: el juego la encaja en una frontera válida y completa red, prefijo y gateway.",
+    "body": "Cada ficha muestra únicamente el área y sus hosts. Calcula y escribe primero el prefijo y la dirección de red. Después puedes arrastrar la ficha como apoyo visual: nunca modifica tus respuestas ni calcula la máscara por ti.",
     "target": "bandeja"
   },
   {
@@ -41,8 +41,13 @@
   },
   {
     "title": "Red, gateway y broadcast",
-    "body": "La dirección de red nombra la subred y no se asigna. La siguiente es la primera usable y aquí será el gateway. La última es broadcast; los equipos ocupan las direcciones intermedias.",
+    "body": "La ficha solo ayuda a ubicar la red. Tú debes escribir el gateway —la primera usable según la regla de la empresa— y calcular el broadcast, que es la última dirección del bloque.",
     "target": "gateway"
+  },
+  {
+    "title": "Demuestra dónde termina la subred",
+    "body": "Escribe el broadcast de cada área. Se obtiene sumando el tamaño del bloque a la red y restando uno. Ejemplo: red .64 con /26 ocupa 64 direcciones y termina en .127.",
+    "target": "broadcast"
   },
   {
     "title": "Emite tu dictamen",

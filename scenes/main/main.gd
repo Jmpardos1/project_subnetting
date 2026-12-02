@@ -54,12 +54,14 @@ var calculator_gateway: CheckBox
 var calculator_output: Label
 var sound: SoundBoard
 var sound_button: Button
+var result_layer: Control
 var result_dim: ColorRect
 var result_panel: PanelContainer
 var result_title: Label
 var result_body: VBoxContainer
 var result_action: Button
 var result_success := false
+var result_final := false
 
 func _ready() -> void:
 	_load_content()
@@ -69,6 +71,11 @@ func _ready() -> void:
 	_load_ticket(clampi(GameState.current_ticket, 0, tickets.size() - 1))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(result_layer) and result_layer.visible:
+		if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
+			_result_action_pressed()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("open_manual"):
 		_show_info("fundamentos")
 	elif event.is_action_pressed("open_project"):
@@ -538,27 +545,35 @@ func _office_rule() -> HSeparator:
 
 func _build_table_header(has_vlan: bool) -> void:
 	_clear_children(table_header)
-	table_header.add_child(_header_label("ÁREA", 88))
+	table_header.add_theme_constant_override("separation", 3)
+	table_header.add_child(_header_label("ÁREA", 65))
 	var network_box := HBoxContainer.new()
-	network_box.custom_minimum_size = Vector2(105, 0)
+	network_box.custom_minimum_size = Vector2(86, 0)
 	network_box.add_child(_header_label("RED", 0, true))
 	network_box.add_child(_info_button("direccion_red"))
 	table_header.add_child(network_box)
 	var prefix_box := HBoxContainer.new()
-	prefix_box.custom_minimum_size = Vector2(52, 0)
+	prefix_box.custom_minimum_size = Vector2(34, 0)
 	prefix_box.add_child(_header_label("/", 0, true))
 	var prefix_info := _info_button("prefijo")
 	prefix_box.add_child(prefix_info)
 	table_header.add_child(prefix_box)
 	var gateway_box := HBoxContainer.new()
-	gateway_box.custom_minimum_size = Vector2(112, 0)
-	gateway_box.add_child(_header_label("GATEWAY", 0, true))
+	gateway_box.custom_minimum_size = Vector2(82, 0)
+	gateway_box.add_child(_header_label("GW", 0, true))
 	var gateway_info := _info_button("gateway")
 	gateway_box.add_child(gateway_info)
 	section_targets["gateway"] = gateway_info
 	table_header.add_child(gateway_box)
+	var broadcast_box := HBoxContainer.new()
+	broadcast_box.custom_minimum_size = Vector2(82, 0)
+	broadcast_box.add_child(_header_label("BCAST", 0, true))
+	var broadcast_info := _info_button("broadcast")
+	broadcast_box.add_child(broadcast_info)
+	section_targets["broadcast"] = broadcast_info
+	table_header.add_child(broadcast_box)
 	if has_vlan:
-		table_header.add_child(_header_label("VLAN", 38))
+		table_header.add_child(_header_label("V", 30))
 
 func _load_ticket(index: int) -> void:
 	GameState.current_ticket = index
@@ -609,48 +624,52 @@ func _build_rows() -> void:
 	l3_check.button_pressed = false
 	for requirement in ticket.get("requirements", []):
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
+		row.add_theme_constant_override("separation", 3)
 		rows_box.add_child(row)
 		var area := Label.new()
 		area.text = str(requirement.name)
-		area.custom_minimum_size = Vector2(88, 22)
+		area.custom_minimum_size = Vector2(65, 22)
 		area.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		area.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		area.tooltip_text = "%s · %d %s" % [requirement.name, requirement.hosts, "extremos" if requirement.get("p2p", false) else "equipos"]
 		row.add_child(area)
-		var network := _field("Ej. 192.168.1.0", 105)
+		var network := _field("Red", 86)
 		network.text_changed.connect(_on_design_changed)
 		row.add_child(network)
-		var prefix := _field("26", 52)
+		var prefix := _field("?", 34)
 		prefix.max_length = 2
 		prefix.text_changed.connect(_on_design_changed)
 		row.add_child(prefix)
 		var gateway: LineEdit = null
 		if requirement.get("gateway_required", true):
-			gateway = _field("Primera usable", 112)
+			gateway = _field("Gateway", 82)
 			gateway.text_changed.connect(_on_design_changed)
 			row.add_child(gateway)
 		else:
 			var ends := Label.new()
-			ends.text = "2 IP usables"
-			ends.custom_minimum_size = Vector2(112, 22)
+			ends.text = "2 extremos"
+			ends.custom_minimum_size = Vector2(82, 22)
 			ends.add_theme_color_override("font_color", MUTED)
+			ends.add_theme_font_size_override("font_size", 7)
 			ends.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			row.add_child(ends)
+		var broadcast := _field("Broadcast", 82)
+		broadcast.text_changed.connect(_on_design_changed)
+		row.add_child(broadcast)
 		var vlan: LineEdit = null
 		if has_vlan:
-			vlan = _field(str(requirement.get("vlan", "")), 38)
+			vlan = _field("V", 30)
 			vlan.max_length = 4
 			vlan.text_changed.connect(_on_design_changed)
 			row.add_child(vlan)
-		row_controls[str(requirement.name)] = {"network": network, "prefix": prefix, "gateway": gateway, "vlan": vlan}
+		row_controls[str(requirement.name)] = {"network": network, "prefix": prefix, "gateway": gateway, "broadcast": broadcast, "vlan": vlan}
 	_build_token_tray()
 
 func _build_token_tray() -> void:
 	_clear_children(token_tray)
 	var tray_label := Label.new()
-	tray_label.text = "BLOQUES"
-	tray_label.custom_minimum_size = Vector2(48, 20)
+	tray_label.text = "CALCULA / → ARRASTRA"
+	tray_label.custom_minimum_size = Vector2(104, 20)
 	tray_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tray_label.add_theme_color_override("font_color", MUTED)
 	tray_label.add_theme_font_size_override("font_size", 7)
@@ -658,26 +677,31 @@ func _build_token_tray() -> void:
 	var palette := [Color("#72e89b"), Color("#d6ad52"), Color("#77b5a3"), Color("#c9775f"), Color("#9abf64")]
 	var index := 0
 	for requirement in ticket.get("requirements", []):
-		var prefix := int(requirement.get("exact_prefix", SubnetSolver.required_prefix(int(requirement.hosts), requirement.get("gateway_required", true))))
 		var token := SubnetToken.new()
-		token.configure(str(requirement.name), prefix, int(requirement.hosts), palette[index % palette.size()])
-		if prefix < 0:
-			token.text = "%s · NO CABE" % requirement.name
-			token.disabled = true
+		token.configure(str(requirement.name), int(requirement.hosts), palette[index % palette.size()], _prefix_for_token.bind(str(requirement.name)))
 		token_tray.add_child(token)
 		index += 1
+
+func _prefix_for_token(subnet_name: String) -> int:
+	var controls: Dictionary = row_controls.get(subnet_name, {})
+	if controls.is_empty():
+		return -1
+	var prefix_field: LineEdit = controls.prefix
+	return int(prefix_field.text) if prefix_field.text.is_valid_int() else -1
 
 func _collect_answer() -> Dictionary:
 	var subnets: Array[Dictionary] = []
 	for requirement in ticket.get("requirements", []):
 		var controls: Dictionary = row_controls[str(requirement.name)]
 		var gateway: LineEdit = controls.gateway
+		var broadcast: LineEdit = controls.broadcast
 		var vlan: LineEdit = controls.vlan
 		subnets.append({
 			"name": requirement.name,
 			"network": controls.network.text.strip_edges(),
 			"prefix": int(controls.prefix.text) if controls.prefix.text.is_valid_int() else -1,
 			"gateway": "" if gateway == null else gateway.text.strip_edges(),
+			"broadcast": broadcast.text.strip_edges(),
 			"vlan": 0 if vlan == null or not vlan.text.is_valid_int() else int(vlan.text)
 		})
 	var reasons := ["", "CAPACITY", "NO_L3", "INVALID_REQUEST"]
@@ -697,22 +721,17 @@ func _update_ruler() -> void:
 		return
 	ruler.set_segments(SubnetSolver.ruler_segments(ticket, _collect_answer().subnets))
 
-func _on_subnet_dropped(subnet_name: String, network: String, prefix: int, gateway: String) -> void:
+func _on_subnet_dropped(subnet_name: String, _network: String, _prefix: int, _gateway: String) -> void:
 	var controls: Dictionary = row_controls.get(subnet_name, {})
 	if controls.is_empty():
 		return
 	var network_field: LineEdit = controls.network
-	var prefix_field: LineEdit = controls.prefix
-	network_field.text = network
-	prefix_field.text = str(prefix)
-	var gateway_field: LineEdit = controls.gateway
-	if gateway_field != null:
-		gateway_field.text = gateway
 	sound.play_drop()
 	_update_ruler()
 	var tween := create_tween()
-	tween.tween_property(network_field, "modulate", PHOSPHOR, 0.08)
+	tween.tween_property(network_field, "modulate", AMBER, 0.08)
 	tween.tween_property(network_field, "modulate", Color.WHITE, 0.22)
+	network_field.grab_focus()
 
 func _play_briefing() -> void:
 	if is_instance_valid(briefing):
@@ -759,20 +778,26 @@ func _submit() -> void:
 	SaveSystem.save_game()
 
 func _build_result_overlay() -> void:
+	result_layer = Control.new()
+	result_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	result_layer.z_index = 70
+	result_layer.hide()
+	add_child(result_layer)
 	result_dim = ColorRect.new()
 	result_dim.color = Color(0.0, 0.02, 0.01, 0.78)
 	result_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	result_dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	result_dim.z_index = 70
-	result_dim.hide()
-	add_child(result_dim)
+	result_layer.add_child(result_dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result_layer.add_child(center)
 	result_panel = PanelContainer.new()
-	result_panel.position = Vector2(112, 62)
-	result_panel.size = Vector2(416, 236)
-	result_panel.z_index = 71
+	result_panel.custom_minimum_size = Vector2(416, 236)
+	result_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	result_panel.add_theme_stylebox_override("panel", _box(PANEL, AMBER, 2))
-	result_panel.hide()
-	add_child(result_panel)
+	center.add_child(result_panel)
 	var margin := _margin(14, 12, 14, 12)
 	result_panel.add_child(margin)
 	var column := VBoxContainer.new()
@@ -782,10 +807,14 @@ func _build_result_overlay() -> void:
 	result_title.add_theme_color_override("font_color", AMBER)
 	result_title.add_theme_font_size_override("font_size", 15)
 	column.add_child(result_title)
+	var body_scroll := ScrollContainer.new()
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(body_scroll)
 	result_body = VBoxContainer.new()
 	result_body.add_theme_constant_override("separation", 4)
-	result_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(result_body)
+	result_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_scroll.add_child(result_body)
 	result_action = Button.new()
 	result_action.custom_minimum_size = Vector2(0, 28)
 	result_action.pressed.connect(_result_action_pressed)
@@ -793,6 +822,7 @@ func _build_result_overlay() -> void:
 
 func _show_result(errors: Array[Dictionary], title_text: String, summary: String, success: bool) -> void:
 	result_success = success
+	result_final = false
 	result_title.text = title_text
 	_clear_children(result_body)
 	var summary_label := Label.new()
@@ -819,12 +849,9 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 		result_action.text = "SIGUIENTE MISIÓN" if GameState.current_ticket < tickets.size() - 1 else "VER RESULTADO FINAL"
 	else:
 		sound.play_error()
-		var scroll := ScrollContainer.new()
-		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var list := VBoxContainer.new()
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.add_child(list)
-		result_body.add_child(scroll)
+		result_body.add_child(list)
 		for error in errors:
 			var citation := Button.new()
 			citation.text = "%s · %s   [VER AYUDA]" % [error.code, error.message]
@@ -834,8 +861,7 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 			citation.pressed.connect(_show_info.bind(str(error.manual_page)))
 			list.add_child(citation)
 		result_action.text = "VOLVER A CORREGIR"
-	result_dim.show()
-	result_panel.show()
+	result_layer.show()
 	result_panel.pivot_offset = result_panel.size * 0.5
 	result_panel.scale = Vector2(0.96, 0.96)
 	result_panel.modulate = Color(1, 1, 1, 0)
@@ -844,14 +870,17 @@ func _show_result(errors: Array[Dictionary], title_text: String, summary: String
 	panel_tween.tween_property(result_panel, "modulate", Color.WHITE, 0.12)
 
 func _result_action_pressed() -> void:
-	result_dim.hide()
-	result_panel.hide()
+	result_layer.hide()
+	if result_final:
+		return
 	if not result_success:
 		return
 	if GameState.current_ticket < tickets.size() - 1:
 		_load_ticket(GameState.current_ticket + 1)
 	else:
-		_show_result([], "TURNO COMPLETADO", "Ya puedes dimensionar subredes, justificar rechazos, reservar /30 y relacionar VLAN con subnetting.", false)
+		_show_result([], "TURNO COMPLETADO", "Ya puedes dimensionar subredes, justificar rechazos, reservar /30 y relacionar VLAN con subnetting.", true)
+		result_final = true
+		result_action.text = "CERRAR INFORME"
 
 func _start_tutorial() -> void:
 	tutorial.start(tutorial_steps, section_targets)

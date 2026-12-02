@@ -4,20 +4,20 @@ func test_caso_correcto() -> String:
 	var ticket := _ticket()
 	var answer := {
 		"decision": "approve",
-		"subnets": [{"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.1"}]
+		"subnets": [{"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.1", "broadcast": "192.168.0.63"}]
 	}
 	return "" if SubnetValidator.validate(ticket, answer).is_empty() else "Rechazó un caso correcto"
 
 func test_errores_de_direccionamiento() -> String:
 	var ticket := _ticket()
 	var cases := [
-		["BAD_FORMAT", {"name": "LAN", "network": "999.0.0.0", "prefix": 26, "gateway": "192.168.0.1"}],
-		["MISALIGNED", {"name": "LAN", "network": "192.168.0.32", "prefix": 26, "gateway": "192.168.0.33"}],
-		["OUT_OF_BLOCK", {"name": "LAN", "network": "192.168.1.0", "prefix": 26, "gateway": "192.168.1.1"}],
-		["NOT_ENOUGH_HOSTS", {"name": "LAN", "network": "192.168.0.0", "prefix": 27, "gateway": "192.168.0.1"}],
-		["GW_IS_NET_OR_BCAST", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.63"}],
-		["GW_OUTSIDE_SUBNET", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.100"}],
-		["GW_NOT_FIRST", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.2"}]
+		["BAD_FORMAT", {"name": "LAN", "network": "999.0.0.0", "prefix": 26, "gateway": "192.168.0.1", "broadcast": "192.168.0.63"}],
+		["MISALIGNED", {"name": "LAN", "network": "192.168.0.32", "prefix": 26, "gateway": "192.168.0.33", "broadcast": "192.168.0.63"}],
+		["OUT_OF_BLOCK", {"name": "LAN", "network": "192.168.1.0", "prefix": 26, "gateway": "192.168.1.1", "broadcast": "192.168.1.63"}],
+		["NOT_ENOUGH_HOSTS", {"name": "LAN", "network": "192.168.0.0", "prefix": 27, "gateway": "192.168.0.1", "broadcast": "192.168.0.31"}],
+		["GW_IS_NET_OR_BCAST", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.63", "broadcast": "192.168.0.63"}],
+		["GW_OUTSIDE_SUBNET", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.100", "broadcast": "192.168.0.63"}],
+		["GW_NOT_FIRST", {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.2", "broadcast": "192.168.0.63"}]
 	]
 	for item in cases:
 		var errors := SubnetValidator.validate(ticket, {"decision": "approve", "subnets": [item[1]]})
@@ -32,8 +32,8 @@ func test_solapamiento() -> String:
 		"requirements": [{"name": "A", "hosts": 10}, {"name": "B", "hosts": 10}]
 	}
 	var rows := [
-		{"name": "A", "network": "10.0.0.0", "prefix": 26, "gateway": "10.0.0.1"},
-		{"name": "B", "network": "10.0.0.0", "prefix": 27, "gateway": "10.0.0.1"}
+		{"name": "A", "network": "10.0.0.0", "prefix": 26, "gateway": "10.0.0.1", "broadcast": "10.0.0.63"},
+		{"name": "B", "network": "10.0.0.0", "prefix": 27, "gateway": "10.0.0.1", "broadcast": "10.0.0.31"}
 	]
 	return "" if _has_code(SubnetValidator.validate(ticket, {"decision": "approve", "subnets": rows}), "OVERLAP") else "No detectó solapamiento"
 
@@ -57,11 +57,23 @@ func test_vlan_y_capa_tres() -> String:
 		"vlan_challenge": true,
 		"requirements": [{"name": "Ventas", "hosts": 10, "vlan": 10}]
 	}
-	var row := {"name": "Ventas", "network": "172.16.0.0", "prefix": 28, "gateway": "172.16.0.1", "vlan": 1}
+	var row := {"name": "Ventas", "network": "172.16.0.0", "prefix": 28, "gateway": "172.16.0.1", "broadcast": "172.16.0.15", "vlan": 1}
 	var errors := SubnetValidator.validate(ticket, {"decision": "approve", "subnets": [row], "trunk_ready": false, "l3_ready": false})
 	for code in ["VLAN_INVALID_ID", "TRUNK_MISSING_VLAN", "NO_L3_FOR_INTERVLAN"]:
 		if not _has_code(errors, code):
 			return "No produjo %s" % code
+	return ""
+
+func test_broadcast_debe_calcularse() -> String:
+	var ticket := _ticket()
+	var base := {"name": "LAN", "network": "192.168.0.0", "prefix": 26, "gateway": "192.168.0.1"}
+	var missing := SubnetValidator.validate(ticket, {"decision": "approve", "subnets": [base]})
+	if not _has_code(missing, "BAD_BROADCAST_FORMAT"):
+		return "Aceptó una respuesta sin broadcast"
+	base.broadcast = "192.168.0.62"
+	var wrong := SubnetValidator.validate(ticket, {"decision": "approve", "subnets": [base]})
+	if not _has_code(wrong, "WRONG_BROADCAST"):
+		return "Aceptó un broadcast que no es la última IP"
 	return ""
 
 func _ticket() -> Dictionary:

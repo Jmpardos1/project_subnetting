@@ -53,7 +53,8 @@ Los datos didácticos viven en `data/`; la lógica pura está en `engine/`; la i
 
 ## Controles
 
-- Arrastra las fichas a la regla o completa dirección de red, prefijo y gateway.
+- Calcula y escribe dirección de red, prefijo, gateway y broadcast para cada área.
+- Usa las fichas únicamente como apoyo visual: muestran hosts, no revelan la máscara ni modifican las respuestas.
 - `C`: abre la carpeta del proyecto.
 - `K`: abre la calculadora de subredes.
 - Pulsa cualquier botón `[i]` para consultar la función de esa sección.
