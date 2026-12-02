@@ -20,6 +20,7 @@ var tutorial_steps: Array = []
 var ticket: Dictionary = {}
 var row_controls: Dictionary = {}
 var section_targets: Dictionary = {}
+var planned_subnets: Dictionary = {}
 
 var day_label: Label
 var case_label: Label
@@ -580,6 +581,7 @@ func _load_ticket(index: int) -> void:
 	GameState.hints_used = 0
 	GameState.attempts = 0
 	ticket = tickets[index]
+	planned_subnets.clear()
 	day_label.text = "DÍA %d" % int(ticket.get("day", 1))
 	var mission_number := int(ticket.get("mission_number", index))
 	case_label.text = "TUTORIAL" if mission_number == 0 else "MISIÓN %d/4" % mission_number
@@ -719,12 +721,25 @@ func _on_design_changed(_value: String = "") -> void:
 func _update_ruler() -> void:
 	if ruler == null or ticket.is_empty():
 		return
-	ruler.set_segments(SubnetSolver.ruler_segments(ticket, _collect_answer().subnets))
+	var visual_rows: Array = []
+	for row in _collect_answer().subnets:
+		var parsed := IpMath.parse_ipv4(str(row.get("network", "")))
+		var prefix := int(row.get("prefix", -1))
+		if parsed.ok and prefix >= NetworkRules.MIN_PREFIX and prefix <= NetworkRules.MAX_HOST_PREFIX:
+			visual_rows.append(row)
+		elif planned_subnets.has(str(row.get("name", ""))):
+			visual_rows.append(planned_subnets[str(row.name)])
+	ruler.set_segments(SubnetSolver.ruler_segments(ticket, visual_rows))
 
-func _on_subnet_dropped(subnet_name: String, _network: String, _prefix: int, _gateway: String) -> void:
+func _on_subnet_dropped(subnet_name: String, network: String, prefix: int, _gateway: String) -> void:
 	var controls: Dictionary = row_controls.get(subnet_name, {})
 	if controls.is_empty():
 		return
+	planned_subnets[subnet_name] = {
+		"name": subnet_name,
+		"network": network,
+		"prefix": prefix
+	}
 	var network_field: LineEdit = controls.network
 	sound.play_drop()
 	_update_ruler()

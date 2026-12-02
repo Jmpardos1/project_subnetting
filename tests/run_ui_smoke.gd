@@ -64,6 +64,8 @@ func _run() -> void:
 			_check(controls.network.text.is_empty(), "Arrastrar una ficha resolvió automáticamente la dirección de red")
 			_check(controls.gateway.text.is_empty(), "Arrastrar una ficha resolvió automáticamente el gateway")
 			_check(controls.broadcast.text.is_empty(), "Arrastrar una ficha resolvió automáticamente el broadcast")
+			_check(main.planned_subnets.has(str(subnet.name)), "La ficha soltada no quedó registrada en el plano")
+			_check(not main.ruler.segments.is_empty(), "La ficha soltada desapareció de la regla")
 			first_drop = false
 		controls.network.text = str(subnet.network)
 		if controls.gateway != null:
